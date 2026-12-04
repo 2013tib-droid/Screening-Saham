@@ -1,5 +1,5 @@
 {
-  "diperbarui": "2026-12-03T13:21:05Z",
+  "diperbarui": "2026-12-04T19:43:50Z",
   "daftar": "tren",
   "berkasPick": "hasil/tren.csv",
   "modal": 10000000,
@@ -9,7 +9,7 @@
   "lembarPerLot": 100,
   "posisi": 102,
   "posisiSelesai": 0,
-  "hariScreening": 13,
+  "hariScreening": 14,
   "pickPertama": "2026-11-17",
   "pickTerakhir": "2026-12-02",
   "posisiUlang": 88,
