@@ -1,6 +1,5 @@
 Ticker,Nama,Skor,StatusScreener,Harga,TrenD1,ZonaD1,PosisiD1%,EventD1,TrenSesi,TrenH1,TipeEntri,EntriAtas,EntriBawah,Stop,Target,RR,Lot,NilaiPosisi,PorsiModal%,RisikoRp,JarakEntri%,ATR_D1%,SweepTerakhir,Sinyal,Catatan
-DKFT,Central Omega Resources Tbk.,86,BUY,760,up,PREMIUM,82,BOS bull,up,up,FVG D1,735,720,685,815,2.06,20,1470000,14.7,100000,3.3,4.1,BSL raid @ 765,TUNGGU,harga di premium — tunggu pullback ke zona
-ADRO,Alamtri Resources Indonesia ,78,BUY,2570,up,PREMIUM,75,CHoCH bull,up,up,FVG D1,2520,2440,2290,2860,2.0,4,1008000,10.1,92000,1.9,2.3,BSL raid @ 2600,TUNGGU,harga di premium — tunggu pullback ke zona
-BDMN,Bank Danamon Indonesia Tbk.,64,BUY,4820,up,PREMIUM,93,BOS bull,up,down,OB SESI,4790,4750,4580,5000,1.21,4,1916000,19.2,84000,0.6,3.0,BSL raid @ 4900,TUNGGU,harga di premium — tunggu pullback ke zona
-MARK,Mark Dynamics Indonesia Tbk.,79,BOW,985,down,EQUILIBRIUM,55,BOS bear,down,down,FVG D1,965,945,890,1080,1.92,13,1254500,12.5,97500,2.0,3.2,BSL raid @ 930,HINDARI,struktur D1 masih bearish
-TAPG,Triputra Agro Persada Tbk.,82,BOW,1745,down,EQUILIBRIUM,47,BOS bear,down,up,OB SESI,1620,1605,1565,,,,,,,7.2,2.6,SSL raid @ 1695,HINDARI,struktur D1 masih bearish
+DKFT,Central Omega Resources Tbk.,86,BUY,755,up,PREMIUM,81,BOS bull,up,up,FVG D1,735,720,685,815,2.06,20,1470000,14.7,100000,2.6,3.9,BSL raid @ 765,TUNGGU,harga di premium — tunggu pullback ke zona
+ADRO,Alamtri Resources Indonesia ,78,BUY,2590,up,PREMIUM,77,CHoCH bull,up,up,FVG D1,2520,2440,2290,2860,2.0,4,1008000,10.1,92000,2.7,2.2,BSL raid @ 2600,TUNGGU,harga di premium — tunggu pullback ke zona
+AUTO,Astra Otoparts Tbk,83,BOW,2840,down,EQUILIBRIUM,52,BOS bear,down,down,FVG D1,2800,2770,2480,,,,,,,1.1,2.5,SSL raid @ 3150,HINDARI,struktur D1 masih bearish
+SGER,Sumber Global Energy Tbk.,37,BOW,620,down,EQUILIBRIUM,62,BOS bear,up,up,,,,,,,,,,,,4.6,SSL raid @ 595,HINDARI,struktur D1 masih bearish

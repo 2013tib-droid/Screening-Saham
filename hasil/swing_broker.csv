@@ -1,6 +1,5 @@
 Ticker,Nama,Harga,Bandar,Dominasi%,NetBeliTop3(M),NetJualTop3(M),TopBeli,TopJual,AvgBeliTop3,JarakAvg%,Mulai,Akhir,Catatan
-ADRO,Alamtri Resources Indonesia ,2570,Akumulasi,60.8,61.7,-39.8,"XL 35,3 · CC 19,7 · CP 6,7","XA -15,2 · ZP -13,1 · YU -11,5",2580,-0.4,2026-12-01,2026-12-07,
-DKFT,Central Omega Resources Tbk.,760,Netral,56.4,13.0,-10.1,"ZP 10,0 · GR 1,9 · CD 1,1","CC -3,8 · NI -3,7 · YP -2,6",748,1.6,2026-12-01,2026-12-07,
-TAPG,Triputra Agro Persada Tbk.,1745,Netral,55.1,19.2,-15.7,"CC 8,5 · AK 7,9 · YU 2,8","LG -7,8 · BB -4,0 · PD -3,9",1735,0.6,2026-12-01,2026-12-07,
-BDMN,Bank Danamon Indonesia Tbk.,4820,Netral,51.1,11.3,-10.8,"PD 4,9 · NI 3,7 · CC 2,6","YP -4,0 · YU -3,7 · YJ -3,1",4889,-1.4,2026-12-01,2026-12-07,
-MARK,Mark Dynamics Indonesia Tbk.,985,Netral,53.7,2.4,-2.1,"CC 1,2 · LG 0,6 · ZP 0,6","GR -0,9 · BK -0,8 · XL -0,4",1009,-2.3,2026-12-01,2026-12-07,
+AUTO,Astra Otoparts Tbk,2840,Distribusi,38.4,8.1,-12.9,"ZP 4,6 · IN 2,0 · XL 1,5","TP -4,7 · CC -4,4 · AZ -3,8",2953,-3.8,2026-12-02,2026-12-08,
+ADRO,Alamtri Resources Indonesia ,2590,Netral,42.4,53.6,-72.7,"CP 22,6 · XL 20,9 · CC 10,2","ZP -24,9 · XA -24,0 · AK -23,8",2586,0.1,2026-12-02,2026-12-08,
+DKFT,Central Omega Resources Tbk.,755,Netral,56.2,16.0,-12.5,"ZP 12,8 · GR 1,9 · CD 1,4","CC -7,1 · NI -3,1 · GA -2,2",749,0.9,2026-12-02,2026-12-08,
+SGER,Sumber Global Energy Tbk.,620,Distribusi,39.0,18.2,-28.6,"ZP 8,9 · FS 5,9 · AK 3,4","MG -22,1 · YU -5,6 · IH -0,8",621,-0.2,2026-12-02,2026-12-08,

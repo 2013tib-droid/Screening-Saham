@@ -1,19 +1,20 @@
 {
-  "tanggal": "2026-12-04",
-  "ihsg": 5410.69,
-  "ma50": 5456.45,
-  "ma200": 6422.44,
+  "tanggal": "2026-12-07",
+  "ihsg": 5358.0,
+  "ma50": 5440.65,
+  "ma200": 6408.71,
   "diAtasMA50": false,
   "diAtasMA200": false,
   "sejak": "2026-09-22",
   "sejakPasti": true,
-  "hariBursa": 54,
+  "hariBursa": 55,
   "maPasar": 50,
   "distribusi": {
-    "aktif": 2,
+    "aktif": 3,
     "tanggal": [
       "2026-11-16",
-      "2026-12-02"
+      "2026-12-02",
+      "2026-12-07"
     ],
     "batas": 5,
     "umurSesi": 25
