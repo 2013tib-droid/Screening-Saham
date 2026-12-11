@@ -1,4 +1,4 @@
 Ticker,Nama,Skor,StatusScreener,Harga,TrenD1,ZonaD1,PosisiD1%,EventD1,TrenSesi,TrenH1,TipeEntri,EntriAtas,EntriBawah,Stop,Target,RR,Lot,NilaiPosisi,PorsiModal%,RisikoRp,JarakEntri%,ATR_D1%,SweepTerakhir,Sinyal,Catatan
-DKFT,Central Omega Resources Tbk.,86,BUY,735,up,PREMIUM,75,BOS bull,up,up,,,,,,,,,,,,3.9,BSL raid @ 765,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
-AUTO,Astra Otoparts Tbk,83,BOW,2800,down,EQUILIBRIUM,49,BOS bear,down,down,OB SESI,2720,2670,2480,,,,,,,2.9,2.4,SSL raid @ 3150,HINDARI,struktur D1 masih bearish
-TAPG,Triputra Agro Persada Tbk.,82,BOW,1685,down,EQUILIBRIUM,42,BOS bear,down,down,OB SESI,1620,1605,1565,,,,,,,3.9,2.7,SSL raid @ 1695,HINDARI,struktur D1 masih bearish
+DKFT,Central Omega Resources Tbk.,86,BUY,735,up,PREMIUM,75,BOS bull,up,down,,,,,,,,,,,,4.0,BSL raid @ 765,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
+TEBE,Dana Brata Luhur Tbk.,60,BOW,1755,up,EQUILIBRIUM,43,CHoCH bull,up,up,,,,,,,,,,,,8.2,BSL raid @ 1690,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
+PKPK,Paragon Karya Perkasa Tbk.,67,BOW,6550,up,PREMIUM,79,CHoCH bull,down,down,,,,,,,,,,,,4.1,SSL raid @ 6500,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
