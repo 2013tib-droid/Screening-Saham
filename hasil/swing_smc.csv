@@ -1,6 +1,2 @@
 Ticker,Nama,Skor,StatusScreener,Harga,TrenD1,ZonaD1,PosisiD1%,EventD1,TrenSesi,TrenH1,TipeEntri,EntriAtas,EntriBawah,Stop,Target,RR,Lot,NilaiPosisi,PorsiModal%,RisikoRp,JarakEntri%,ATR_D1%,SweepTerakhir,Sinyal,Catatan
-BTPS,Bank BTPN Syariah Tbk.,65,BUY,1090,up,PREMIUM,65,BOS bull,down,down,FVG D1,1085,1070,835,,,,,,,0.5,2.9,SSL raid @ 1105,TUNGGU,stop struktural terlalu lebar (22% dari harga)
-HMSP,H.M. Sampoerna Tbk.,75,BUY,700,up,DISCOUNT,37,BOS bull,up,up,,,,,,,,,,,,3.5,BSL raid @ 700,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
-TEBE,Dana Brata Luhur Tbk.,60,BOW,1720,up,EQUILIBRIUM,41,CHoCH bull,up,up,OB SESI,1605,1565,1330,,,,,,,6.7,9.7,BSL raid @ 1850,TUNGGU,tidak ada likuiditas di atas harga dalam jangkauan target
-PKPK,Paragon Karya Perkasa Tbk.,67,BOW,6650,up,PREMIUM,81,CHoCH bull,down,up,,,,,,,,,,,,3.9,SSL raid @ 6500,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
-JARR,Jhonlin Agro Raya Tbk.,61,BUY,2490,down,EQUILIBRIUM,39,BOS bear,up,up,,,,,,,,,,,,4.9,BSL raid @ 2630,HINDARI,struktur D1 masih bearish
+PKPK,Paragon Karya Perkasa Tbk.,67,BOW,6200,down,PREMIUM,74,CHoCH bear,down,down,,,,,,,,,,,,4.5,SSL raid @ 6500,HINDARI,struktur D1 masih bearish

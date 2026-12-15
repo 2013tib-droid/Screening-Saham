@@ -1,5 +1,5 @@
 {
-  "diperbarui": "2026-12-12T04:11:29Z",
+  "diperbarui": "2026-12-15T08:38:20Z",
   "daftar": "tren",
   "berkasPick": "hasil/tren.csv",
   "modal": 10000000,
@@ -7,12 +7,12 @@
   "feeBeli": 0.15,
   "feeJual": 0.25,
   "lembarPerLot": 100,
-  "posisi": 140,
+  "posisi": 153,
   "posisiSelesai": 0,
-  "hariScreening": 19,
+  "hariScreening": 20,
   "pickPertama": "2026-11-17",
-  "pickTerakhir": "2026-12-10",
-  "posisiUlang": 125,
+  "pickTerakhir": "2026-12-12",
+  "posisiUlang": 137,
   "pembanding": {
     "universe": 402,
     "nilaiMin": 5.0,
