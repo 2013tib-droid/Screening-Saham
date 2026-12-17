@@ -1,9 +1,6 @@
 Ticker,Nama,Skor,StatusScreener,Harga,TrenD1,ZonaD1,PosisiD1%,EventD1,TrenSesi,TrenH1,TipeEntri,EntriAtas,EntriBawah,Stop,Target,RR,Lot,NilaiPosisi,PorsiModal%,RisikoRp,JarakEntri%,ATR_D1%,SweepTerakhir,Sinyal,Catatan
-ITMG,Indo Tambangraya Megah Tbk,69,BUY,25000,up,PREMIUM,64,CHoCH bull,down,down,OB D1,24700,24450,24050,25850,2.43,1,2470000,24.7,65000,1.2,1.0,BSL raid @ 25050,TUNGGU,harga di premium — tunggu pullback ke zona
-ICBP,Indofood CBP Sukses Makmur T,75,BUY,7000,up,EQUILIBRIUM,56,BOS bull,down,down,FVG D1,6675,6525,5400,,,,,,,4.6,2.1,BSL raid @ 7075,TUNGGU,stop struktural terlalu lebar (17% dari harga)
-ULTJ,Ultrajaya Milk Industry & Tr,80,BOW,1975,up,PREMIUM,88,CHoCH bull,down,down,,,,,,,,,,,,0.9,BSL raid @ 2040,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
-MKAP,Multikarya Asia Pasifik Raya,43,BUY,1170,up,PREMIUM,89,BOS bull,up,up,,,,,,,,,,,,1.9,BSL raid @ 1135,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
-DMAS,Puradelta Lestari Tbk.,83,BOW,155,down,EQUILIBRIUM,54,CHoCH bear,down,down,OB SESI,151,148,131,,,,,,,2.6,2.2,SSL raid @ 154,HINDARI,struktur D1 masih bearish
-ERAA,Erajaya Swasembada Tbk.,74,BOW,484,down,EQUILIBRIUM,53,BOS bear,down,down,FVG D1,454,432,372,,,,,,,6.2,4.3,SSL raid @ 474,HINDARI,struktur D1 masih bearish
-SGER,Sumber Global Energy Tbk.,37,BOW,595,down,EQUILIBRIUM,58,BOS bear,down,down,,,,,,,,,,,,3.7,SSL raid @ 595,HINDARI,struktur D1 masih bearish
-PKPK,Paragon Karya Perkasa Tbk.,67,BOW,6200,down,PREMIUM,74,CHoCH bear,down,down,,,,,,,,,,,,4.6,SSL raid @ 5900,HINDARI,struktur D1 masih bearish
+DKFT,Central Omega Resources Tbk.,85,BUY,725,up,PREMIUM,72,BOS bull,up,down,OB SESI,675,650,545,,,,,,,6.9,3.8,BSL raid @ 765,TUNGGU,stop struktural terlalu lebar (16% dari harga)
+ACES,Aspirasi Hidup Indonesia Tbk,78,BUY,366,up,PREMIUM,87,BOS bull,down,up,,,,,,,,,,,,2.4,BSL raid @ 368,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
+AALI,Astra Agro Lestari Tbk.,75,BUY,9525,up,PREMIUM,87,BOS bull,up,up,FVG D1,9150,8800,7375,,,,,,,3.9,2.5,BSL raid @ 9900,TUNGGU,stop struktural terlalu lebar (17% dari harga)
+ULTJ,Ultrajaya Milk Industry & Tr,80,BOW,1985,up,PREMIUM,89,CHoCH bull,down,down,,,,,,,,,,,,0.9,BSL raid @ 2040,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
+PKPK,Paragon Karya Perkasa Tbk.,67,BOW,6400,down,PREMIUM,76,CHoCH bear,down,down,,,,,,,,,,,,4.7,SSL raid @ 5900,HINDARI,struktur D1 masih bearish
