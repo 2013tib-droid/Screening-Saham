@@ -1,5 +1,5 @@
 {
-  "diperbarui": "2026-12-17T17:15:07Z",
+  "diperbarui": "2026-12-18T16:46:56Z",
   "daftar": "swing",
   "berkasPick": "hasil/swing.csv",
   "modal": 10000000,
@@ -7,12 +7,12 @@
   "feeBeli": 0.15,
   "feeJual": 0.25,
   "lembarPerLot": 100,
-  "posisi": 621,
-  "posisiSelesai": 533,
+  "posisi": 642,
+  "posisiSelesai": 538,
   "hariScreening": 82,
   "pickPertama": "2026-08-11",
-  "pickTerakhir": "2026-12-15",
-  "posisiUlang": 443,
+  "pickTerakhir": "2026-12-18",
+  "posisiUlang": 458,
   "pembanding": {
     "universe": 402,
     "nilaiMin": 5.0,

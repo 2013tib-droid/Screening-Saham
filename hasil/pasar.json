@@ -1,13 +1,13 @@
 {
-  "tanggal": "2026-12-16",
-  "ihsg": 5076.0,
-  "ma50": 5316.48,
-  "ma200": 6305.26,
+  "tanggal": "2026-12-18",
+  "ihsg": 5191.5,
+  "ma50": 5279.03,
+  "ma200": 6273.8,
   "diAtasMA50": false,
   "diAtasMA200": false,
   "sejak": "2026-09-22",
   "sejakPasti": true,
-  "hariBursa": 62,
+  "hariBursa": 64,
   "maPasar": 50,
   "distribusi": {
     "aktif": 6,
