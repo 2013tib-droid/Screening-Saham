@@ -1,18 +1,17 @@
 {
-  "tanggal": "2026-12-18",
-  "ihsg": 5191.5,
-  "ma50": 5279.03,
-  "ma200": 6273.8,
+  "tanggal": "2026-12-21",
+  "ihsg": 5191.83,
+  "ma50": 5264.15,
+  "ma200": 6257.78,
   "diAtasMA50": false,
   "diAtasMA200": false,
   "sejak": "2026-09-22",
   "sejakPasti": true,
-  "hariBursa": 64,
+  "hariBursa": 65,
   "maPasar": 50,
   "distribusi": {
-    "aktif": 6,
+    "aktif": 5,
     "tanggal": [
-      "2026-11-16",
       "2026-12-02",
       "2026-12-07",
       "2026-12-09",
@@ -24,7 +23,7 @@
   },
   "ftd": {
     "keadaan": "RALLY",
-    "hariRally": 1,
+    "hariRally": 2,
     "titikRendah": "2026-12-15",
     "tanggal": null
   }
