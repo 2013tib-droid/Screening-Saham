@@ -1,2 +1,3 @@
 Ticker,Nama,Skor,StatusScreener,Harga,TrenD1,ZonaD1,PosisiD1%,EventD1,TrenSesi,TrenH1,TipeEntri,EntriAtas,EntriBawah,Stop,Target,RR,Lot,NilaiPosisi,PorsiModal%,RisikoRp,JarakEntri%,ATR_D1%,SweepTerakhir,Sinyal,Catatan
-ICBP,Indofood CBP Sukses Makmur T,75,BOW,6850,up,EQUILIBRIUM,51,BOS bull,down,down,FVG D1,6675,6525,5400,,,,,,,2.6,2.5,SSL raid @ 6825,TUNGGU,stop struktural terlalu lebar (18% dari harga)
+TAPG,Triputra Agro Persada Tbk.,82,BOW,1710,down,EQUILIBRIUM,44,BOS bear,down,up,OB SESI,1620,1605,1565,,,,,,,5.3,2.7,SSL raid @ 1645,HINDARI,struktur D1 masih bearish
+BDMN,Bank Danamon Indonesia Tbk.,64,BOW,4590,down,PREMIUM,84,CHoCH bear,down,down,,,,,,,,,,,,2.6,SSL raid @ 4580,HINDARI,struktur D1 masih bearish
