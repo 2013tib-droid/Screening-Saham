@@ -1,3 +1,6 @@
 Ticker,Nama,Skor,StatusScreener,Harga,TrenD1,ZonaD1,PosisiD1%,EventD1,TrenSesi,TrenH1,TipeEntri,EntriAtas,EntriBawah,Stop,Target,RR,Lot,NilaiPosisi,PorsiModal%,RisikoRp,JarakEntri%,ATR_D1%,SweepTerakhir,Sinyal,Catatan
-TAPG,Triputra Agro Persada Tbk.,82,BOW,1710,down,EQUILIBRIUM,44,BOS bear,down,up,OB SESI,1620,1605,1565,,,,,,,5.3,2.7,SSL raid @ 1645,HINDARI,struktur D1 masih bearish
-BDMN,Bank Danamon Indonesia Tbk.,64,BOW,4590,down,PREMIUM,84,CHoCH bear,down,down,,,,,,,,,,,,2.6,SSL raid @ 4580,HINDARI,struktur D1 masih bearish
+ITMG,Indo Tambangraya Megah Tbk,69,BUY,24925,up,PREMIUM,63,CHoCH bull,down,down,FVG SESI,24500,24350,24050,25850,3.8,1,2450000,24.5,45000,1.7,0.9,SSL raid @ 24800,TUNGGU,"harga di premium — tunggu pullback ke zona; lot dibatasi atap 25% modal — risiko jadi Rp45.000 (0,45% modal)"
+PWON,Pakuwon Jati Tbk.,75,BUY,312,up,PREMIUM,76,BOS bull,up,up,FVG SESI,298,292,270,360,2.6,35,1043000,10.4,98000,4.5,3.2,BSL raid @ 314,TUNGGU,harga di premium — tunggu pullback ke zona
+ACES,Aspirasi Hidup Indonesia Tbk,77,BUY,376,up,PREMIUM,98,BOS bull,up,up,FVG SESI,368,358,316,,,,,,,2.1,2.2,SSL raid @ 380,TUNGGU,stop struktural terlalu lebar (12% dari harga)
+PKPK,Paragon Karya Perkasa Tbk.,67,BUY,7075,up,PREMIUM,86,CHoCH bull,up,up,,,,,,,,,,,,5.4,SSL raid @ 5900,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
+MARK,Mark Dynamics Indonesia Tbk.,78,BUY,1010,down,EQUILIBRIUM,58,BOS bear,up,up,OB SESI,990,970,935,1080,2.22,18,1782000,17.8,99000,2.0,2.8,SSL raid @ 955,HINDARI,struktur D1 masih bearish

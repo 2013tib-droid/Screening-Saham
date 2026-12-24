@@ -8,7 +8,7 @@
 # Kriteria: emiten Indonesia (Yahoo region=id) dengan kapitalisasi pasar
 #   di atas 1 triliun rupiah, diurut dari yang terbesar,
 #   maksimal 400 nama.
-# Diperbarui: 2026-12-23 — 400 emiten.
+# Diperbarui: 2026-12-24 — 400 emiten.
 
 BBCA  # Bank Central Asia Tbk — 731.1 T
 BBRI  # Bank Rakyat Indonesia (Persero) — 450.5 T
@@ -192,7 +192,6 @@ TMAS  # Temas Tbk. — 6.3 T
 HRTA  # Hartadinata Abadi Tbk. — 6.0 T
 BBKP  # Bank KB Indonesia Tbk. — 6.0 T
 BIKE  # Bhineka Inovasi Ketahanan Energ — 6.0 T
-WSKT  # PT Waskita Karya (Persero) Tbk
 MSIN  # MNC Digital Entertainment Tbk. — 5.8 T
 BMAS  # Bank Kasikorn Indonesia Tbk. — 5.7 T
 YULE  # Yulie Sekuritas Indonesia Tbk. — 5.7 T
@@ -286,6 +285,7 @@ AGRS  # Bank IBK Indonesia Tbk. — 2.6 T
 AGRO  # Bank Raya Indonesia Tbk. — 2.6 T
 MDLA  # Medela Potentia Tbk. — 2.6 T
 SAMF  # Saraswanti Anugerah Makmur Tbk. — 2.5 T
+PRDA  # Prodia Widyahusada Tbk. — 2.5 T
 EURO  # Estee Gold Feet Tbk. — 2.5 T
 CBUT  # Citra Borneo Utama Tbk. — 2.5 T
 ROCK  # Rockfields Properti Indonesia T — 2.5 T
@@ -295,7 +295,6 @@ HEXA  # Hexindo Adiperkasa Tbk — 2.4 T
 BEEF  # Estika Tata Tiara Tbk. — 2.4 T
 MAPB  # MAP Boga Adiperkasa Tbk. — 2.4 T
 MGRO  # Mahkota Group Tbk. — 2.4 T
-PRDA  # Prodia Widyahusada Tbk. — 2.4 T
 TOTO  # Surya Toto Indonesia Tbk — 2.4 T
 INPC  # Bank Artha Graha Internasional — 2.3 T
 PNIN  # Paninvest Tbk — 2.3 T
@@ -410,3 +409,4 @@ NICE  # Adhi Kartiko Pratama Tbk. — 1.2 T
 DOOH  # Nexora Energy Infrastructure Tb — 1.2 T
 SONA  # Sona Topas Tourism Industry Tbk — 1.2 T
 JKON  # Jaya Konstruksi Manggala Pratam — 1.2 T
+ATIC  # Anabatic Technologies Tbk. — 1.2 T
