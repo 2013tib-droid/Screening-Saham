@@ -8,7 +8,7 @@
 # Kriteria: emiten Indonesia (Yahoo region=id) dengan kapitalisasi pasar
 #   di atas 1 triliun rupiah, diurut dari yang terbesar,
 #   maksimal 400 nama.
-# Diperbarui: 2026-12-24 — 400 emiten.
+# Diperbarui: 2026-12-25 — 400 emiten.
 
 BBCA  # Bank Central Asia Tbk — 731.1 T
 BBRI  # Bank Rakyat Indonesia (Persero) — 450.5 T
@@ -74,9 +74,9 @@ MEDC  # Medco Energi Internasional Tbk. — 27.4 T
 GOTO  # GoTo Gojek Tokopedia Tbk. — 26.7 T
 ITMG  # Indo Tambangraya Megah Tbk — 26.6 T
 NISP  # Bank OCBC NISP Tbk — 26.6 T
+BINA  # Bank Ina Perdana Tbk. — 25.7 T
 PTRO  # Petrosea Tbk — 25.2 T
 FAPA  # FAP Agri Tbk. — 25.0 T
-BINA  # Bank Ina Perdana Tbk. — 24.8 T
 AKRA  # AKR Corporindo Tbk — 24.1 T
 SRTG  # Saratoga Investama Sedaya Tbk. — 24.0 T
 ENRG  # Energi Mega Persada Tbk — 23.3 T
