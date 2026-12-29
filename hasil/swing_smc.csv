@@ -1,6 +1,7 @@
 Ticker,Nama,Skor,StatusScreener,Harga,TrenD1,ZonaD1,PosisiD1%,EventD1,TrenSesi,TrenH1,TipeEntri,EntriAtas,EntriBawah,Stop,Target,RR,Lot,NilaiPosisi,PorsiModal%,RisikoRp,JarakEntri%,ATR_D1%,SweepTerakhir,Sinyal,Catatan
-ITMG,Indo Tambangraya Megah Tbk,69,BUY,24925,up,PREMIUM,63,CHoCH bull,down,down,FVG SESI,24500,24350,24050,25850,3.8,1,2450000,24.5,45000,1.7,0.9,SSL raid @ 24800,TUNGGU,"harga di premium — tunggu pullback ke zona; lot dibatasi atap 25% modal — risiko jadi Rp45.000 (0,45% modal)"
-PWON,Pakuwon Jati Tbk.,75,BUY,312,up,PREMIUM,76,BOS bull,up,up,FVG SESI,298,292,270,360,2.6,35,1043000,10.4,98000,4.5,3.2,BSL raid @ 314,TUNGGU,harga di premium — tunggu pullback ke zona
-ACES,Aspirasi Hidup Indonesia Tbk,77,BUY,376,up,PREMIUM,98,BOS bull,up,up,FVG SESI,368,358,316,,,,,,,2.1,2.2,SSL raid @ 380,TUNGGU,stop struktural terlalu lebar (12% dari harga)
-PKPK,Paragon Karya Perkasa Tbk.,67,BUY,7075,up,PREMIUM,86,CHoCH bull,up,up,,,,,,,,,,,,5.4,SSL raid @ 5900,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
-MARK,Mark Dynamics Indonesia Tbk.,78,BUY,1010,down,EQUILIBRIUM,58,BOS bear,up,up,,,,,,,,,,,,2.8,SSL raid @ 955,HINDARI,struktur D1 masih bearish
+ITMG,Indo Tambangraya Megah Tbk,69,BUY,24925,up,PREMIUM,63,CHoCH bull,down,down,FVG D1,24450,24350,24050,25850,4.14,1,2445000,24.4,40000,1.9,0.9,SSL raid @ 24800,TUNGGU,"harga di premium — tunggu pullback ke zona; lot dibatasi atap 25% modal — risiko jadi Rp40.000 (0,40% modal)"
+SRTG,Saratoga Investama Sedaya Tb,85,BUY,1648,up,PREMIUM,77,BOS bull,up,down,OB D1,1640,1620,1505,1795,1.32,7,1148000,11.5,94500,0.3,2.6,BSL raid @ 1650,TUNGGU,harga di premium — tunggu pullback ke zona
+INTP,Indocement Tunggal Prakarsa ,83,BOW,5800,up,PREMIUM,73,BOS bull,down,down,,,,,,,,,,,,3.0,BSL raid @ 6500,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
+ULTJ,Ultrajaya Milk Industry & Tr,80,BOW,1985,up,PREMIUM,89,CHoCH bull,up,up,,,,,,,,,,,,1.0,BSL raid @ 2040,TUNGGU,tidak ada OB fresh / FVG terbuka dalam jangkauan pullback
+ERAA,Erajaya Swasembada Tbk.,74,BOW,468,down,EQUILIBRIUM,48,BOS bear,down,down,FVG D1,454,432,372,,,,,,,3.0,3.4,SSL raid @ 460,HINDARI,struktur D1 masih bearish
+MARK,Mark Dynamics Indonesia Tbk.,78,BOW,1000,down,EQUILIBRIUM,56,BOS bear,up,up,,,,,,,,,,,,2.9,SSL raid @ 955,HINDARI,struktur D1 masih bearish
