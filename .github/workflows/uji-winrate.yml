@@ -20,7 +20,7 @@ on:
       daftar:
         description: "Daftar yang diuji"
         type: choice
-        options: [swing, tren]
+        options: [swing, tren, swing70]
         default: swing
       dari_git:
         description: "Bongkar riwayat commit CSV daftarnya (swing.csv / tren.csv) ke arsip"
@@ -79,6 +79,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if [ "${{ inputs.daftar }}" = "tren" ]; then
             berkas="hasil/riwayat_tren.csv hasil/winrate_tren.csv hasil/winrate_tren_ringkas.csv hasil/winrate_tren_meta.json hasil/winrate_tren_pembanding.csv"
+          elif [ "${{ inputs.daftar }}" = "swing70" ]; then
+            berkas="hasil/riwayat_swing70.csv hasil/winrate_swing70.csv hasil/winrate_swing70_ringkas.csv hasil/winrate_swing70_meta.json hasil/winrate_swing70_pembanding.csv"
           else
             berkas="hasil/riwayat_swing.csv hasil/winrate.csv hasil/winrate_ringkas.csv hasil/winrate_meta.json hasil/winrate_pembanding.csv"
           fi

@@ -294,6 +294,20 @@ Matematikanya diuji terhadap harga buatan yang jawabannya sudah diketahui: `pyth
 
 Workflow **Uji Winrate Swing** (`.github/workflows/uji-winrate.yml`) menghitung ulang uji ini saja, tanpa screening 400 emiten yang makan ~20 menit: tab **Actions → Uji Winrate Swing → Run workflow**. Ada empat input — daftar (swing/tren), bongkar riwayat git, modal per posisi, dan panjang jendela — jadi parameter lain bisa dicoba tanpa mengubah run malam.
 
+### Uji Paralel Swing + Skor ≥ 70
+
+Dugaan yang diuji: pick swing dengan Skor fundamental rendah jauh lebih buruk, jadi daftar swing yang disaring Skor ≥ 70 seharusnya lebih baik. Dugaan ini lahir dari data Agu–Des 2026 (157 posisi genap 21 hari): Skor ≤ 60 rata-rata −6,3 poin vs saham acak, Skor ≥ 70 sekitar 8 poin lebih baik daripada di bawah 70. Tapi pola yang sama muncul di **seluruh** saham likuid (bukan khas daftar swing), sebagian besar terjadi saat IHSG di bawah MA50 — kondisi yang sudah dilarang aturan pasar — dan saat IHSG di atas MA50 bedanya cuma sekitar 1 poin (39 vs 39 posisi). Ambang 80 tidak terbukti lebih baik dari 70.
+
+Karena dugaannya lahir dari data itu sendiri, mengujinya lagi di data yang sama tidak membuktikan apa-apa. Jadi sejak 30 Des 2026 run malam menulis `hasil/swing70.csv` (`swing.csv` disaring `--min-skor 70`) dan mengujinya dengan aturan winrate yang sama persis (`uji_winrate.py --daftar swing70`), dengan arsip sendiri `hasil/riwayat_swing70.csv` yang **sengaja tidak diisi mundur**. Daftar swing, SMC, broker, dan dashboard utama tidak berubah. Hasilnya di halaman winrate, pilihan **Swing + Skor ≥ 70** (`winrate.html?daftar=swing70`).
+
+Ambang keputusan, ditulis sebelum datanya ada:
+
+- sekitar **200 posisi genap 21 hari** di daftar ini (simpangan baku selisih vs saham acak per posisi ±18 poin; 200 cukup untuk selisih 5 poin, selisih 3 poin butuh ±580),
+- sebagian besar dibeli saat **IHSG di atas MA50**,
+- selisih vs saham acak minimal **5 poin lebih baik** daripada Daftar Swing pada tanggal screening yang sama.
+
+Sebelum ketiganya terpenuhi, angka di halaman itu bukan alasan mengubah daftar swing. Uji mundur ke sebelum Agustus 2026 butuh laporan keuangan historis sesuai tanggal terbitnya, yang tidak ada di cache Yahoo repo ini.
+
 ## Kondisi Pasar (IHSG vs MA50)
 
 Dashboard utama punya satu bilah di bawah judul: **IHSG di atas atau di bawah MA50-nya**, per penutupan terakhir. Aturannya mekanis — posisi swing baru hanya dibuka saat IHSG di atas MA50; posisi yang sudah dipegang tidak ikut disuruh keluar.

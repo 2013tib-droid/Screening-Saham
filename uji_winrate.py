@@ -22,11 +22,16 @@ Daftar yang bisa diuji dipilih lewat --daftar. Bawaannya swing (hasil/swing.csv)
 --daftar tren menguji hasil/tren.csv (Trend Template 8/8, nilai ≥ Rp5 M) dengan
 aturan simulasi, biaya, kalender, pembanding, dan penanganan pick ulang yang
 sama persis — yang beda cuma berkas masukan dan keluarannya, supaya hasil
-swing tidak pernah tertimpa.
+swing tidak pernah tertimpa. --daftar swing70 menguji hasil/swing70.csv: daftar
+swing yang sama, disaring lagi dengan Skor fundamental >= 70. Ini uji paralel
+yang dicatat ke depan sejak 30 Des 2026, untuk memeriksa dugaan dari data
+Agu-Des 2026 bahwa pick ber-Skor rendah jauh lebih buruk (lihat README,
+"Uji Paralel Swing + Skor ≥ 70").
 
 Pemakaian:
     python uji_winrate.py                        # perbarui arsip + hitung ulang
     python uji_winrate.py --daftar tren          # daftar Tren, berkas terpisah
+    python uji_winrate.py --daftar swing70       # swing + Skor >= 70, berkas terpisah
     python uji_winrate.py --dari-git             # ikut baca riwayat swing.csv di git
     python uji_winrate.py --modal 5000000        # modal lain per posisi
     python uji_winrate.py --hari 40              # jendela lebih panjang
@@ -142,6 +147,19 @@ DAFTAR = {
         "ringkas": "hasil/winrate_tren_ringkas.csv",
         "pembanding": "hasil/winrate_tren_pembanding.csv",
         "meta": "hasil/winrate_tren_meta.json",
+    },
+    # Uji paralel: swing.csv yang disaring lagi dengan --min-skor 70 di
+    # screening-malam.yml. Arsipnya dimulai kosong pada 30 Des 2026 dan TIDAK
+    # diisi mundur dari riwayat_swing.csv: dugaan Skor >= 70 lahir dari data
+    # itu sendiri, jadi mengujinya lagi di data yang sama tidak membuktikan
+    # apa-apa. Yang berarti hanya pick yang dicatat sesudah dugaannya ditulis.
+    "swing70": {
+        "pick": "hasil/swing70.csv",
+        "riwayat": "hasil/riwayat_swing70.csv",
+        "hasil": "hasil/winrate_swing70.csv",
+        "ringkas": "hasil/winrate_swing70_ringkas.csv",
+        "pembanding": "hasil/winrate_swing70_pembanding.csv",
+        "meta": "hasil/winrate_swing70_meta.json",
     },
 }
 
@@ -772,7 +790,7 @@ def persen(n, tanda: bool = True) -> str:
 # ------------------------------------------------------------------ CLI
 def main() -> int:
     p = argparse.ArgumentParser(
-        description="Uji winrate daftar swing/tren: beli modal tetap, tahan sampai N hari bursa.",
+        description="Uji winrate daftar swing/tren/swing70: beli modal tetap, tahan sampai N hari bursa.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__.split("Pemakaian:")[1] if "Pemakaian:" in __doc__ else None,
     )

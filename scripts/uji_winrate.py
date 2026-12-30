@@ -346,6 +346,26 @@ with tempfile.TemporaryDirectory() as d:
     periksa("arsip swing hanya berisi pick swing",
             len(pd.read_csv(d / "hasil/riwayat_swing.csv")), 2)
 
+    # Uji paralel Skor >= 70: swing70.csv himpunan bagian swing.csv (di sini
+    # cuma L07, Skor 70). Hasil posisinya harus sama persis dengan baris L07
+    # di winrate.csv swing, dan berkas daftar lain tidak boleh berubah.
+    sebelum = {f: (d / "hasil" / f).read_bytes() for f in ("riwayat_swing.csv", "winrate.csv")}
+    pick[pick["Skor"] >= 70].to_csv(d / "hasil/swing70.csv", index=False)
+    r = jalan("--daftar", "swing70")
+    periksa("run --daftar swing70 berhasil", r.returncode, 0)
+    ada = {p.name for p in (d / "hasil").iterdir()}
+    periksa("arsip & keluaran swing70 terpisah",
+            {"riwayat_swing70.csv", "winrate_swing70.csv", "winrate_swing70_ringkas.csv",
+             "winrate_swing70_pembanding.csv", "winrate_swing70_meta.json"} <= ada, True)
+    periksa("berkas swing tidak berubah",
+            all((d / "hasil" / f).read_bytes() == b for f, b in sebelum.items()), True)
+    s70 = pd.read_csv(d / "hasil/winrate_swing70.csv")
+    periksa("swing70 hanya berisi pick Skor >= 70", sorted(s70["Ticker"]), ["L07"])
+    periksa("posisi swing70 identik dengan baris yang sama di swing",
+            s70.reset_index(drop=True).equals(sw[sw["Ticker"] == "L07"].reset_index(drop=True)), True)
+    periksa("meta swing70 mencatat nama daftar",
+            json.loads((d / "hasil/winrate_swing70_meta.json").read_text()).get("daftar"), "swing70")
+
 
 print()
 if gagal:
