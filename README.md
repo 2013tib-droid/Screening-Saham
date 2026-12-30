@@ -312,14 +312,14 @@ Sebelum ketiganya terpenuhi, angka di halaman itu bukan alasan mengubah daftar s
 
 Dashboard utama punya satu bilah di bawah judul: **IHSG di atas atau di bawah MA50-nya**, per penutupan terakhir. Aturannya mekanis — posisi swing baru hanya dibuka saat IHSG di atas MA50; posisi yang sudah dipegang tidak ikut disuruh keluar.
 
-Ini satu-satunya aturan yang dalam uji ulang April 2024 – September 2026 konsisten memperbaiki hasil daftar swing. Alternatifnya — follow-through day, distribution day, dan breadth — sudah diuji ulang dengan cara yang sama dan tidak ada yang jelas lebih baik ([angkanya](#uji-ulang-filter-pasar-uji_ulang_pasarpy)). Uji ulangnya menerapkan aturan `swing.csv` (RSI ≤ 65, di atas MA200, VolSpike ≥ 1,2, nilai transaksi ≥ Rp5 miliar) ke histori harga universe hari ini:
+Ini satu-satunya aturan yang dalam uji ulang April 2024 – Desember 2026 konsisten memperbaiki hasil daftar swing. Alternatifnya — follow-through day, distribution day, dan breadth — sudah diuji ulang dengan cara yang sama dan tidak ada yang jelas lebih baik ([angkanya](#uji-ulang-filter-pasar-uji_ulang_pasarpy)). Uji ulangnya menerapkan aturan `swing.csv` (RSI ≤ 65, di atas MA200, VolSpike ≥ 1,2, nilai transaksi ≥ Rp5 miliar) ke histori harga universe hari ini:
 
 | | Tanpa filter pasar | Hanya beli saat IHSG > MA50 |
 |---|---|---|
-| Simulasi portofolio 10 posisi, tahan 21 hari: kerugian terdalam | −58% | −18% |
+| Simulasi portofolio 10 posisi, tahan 21 hari: kerugian terdalam | −52% | −22% |
 | Keunggulan per sinyal vs saham likuid acak | ≈ 0% | ≈ 0% |
 
-Baris kedua penting: filter ini **tidak membuat pemilihan sahamnya lebih pintar**. Yang ia lakukan adalah menahan pembelian selama pasar sedang jatuh — terutama Januari–Juni 2026, ketika IHSG turun dari 9.135 ke 5.342 dan rata-rata posisi swing yang dibuka di semester itu rugi 9% dalam sebulan. MA200 ikut ditampilkan sebagai konteks: di atas MA50 tapi di bawah MA200 berarti pemulihan, belum tren naik jangka panjang.
+Baris kedua penting: filter ini **tidak membuat pemilihan sahamnya lebih pintar**. Yang ia lakukan adalah menahan pembelian selama pasar sedang jatuh — terutama Januari–Juni 2026, ketika IHSG turun dari 9.135 ke 5.342 dan rata-rata posisi swing yang dibuka di semester itu rugi 9,5% dalam sebulan. MA200 ikut ditampilkan sebagai konteks: di atas MA50 tapi di bawah MA200 berarti pemulihan, belum tren naik jangka panjang.
 
 Angkanya ditulis `screener.py --output-pasar hasil/pasar.json` di langkah pertama run malam. Bar terakhir `^JKSE` dari Yahoo sering datang dengan penutupan kosong sampai berjam-jam sesudah bursa tutup, sehingga IHSG dulu tertinggal sehari dari data saham (6 dari 21 run sejak 27 Nov 2026). Sekarang penutupan itu diisi dari metadata chart Yahoo (`regularMarketPrice`) — hanya bila waktunya sudah lewat 15:49 WIB pada hari kerja dan sesinya sudah final, dan tidak pernah menimpa penutupan yang sudah ada (`isi_close_terakhir` di `screener.py`; perlakuan yang sama berlaku untuk tiap emiten). Kalau request IHSG gagal, screening tetap jalan dan berkas lamanya dibiarkan; dashboard membandingkan tanggalnya dengan waktu run dan menandai bilahnya "belum diperbarui" bila tertinggal lebih dari 4 hari.
 
@@ -360,11 +360,11 @@ O'Neil sendiri tidak mendefinisikan "titik terendah baru" atau "pasar dalam kore
 
 **Volume ^JKSE diperiksa dulu** sebelum fitur ini ditulis (Actions, 16 Nov 2026): 745 bar harian sejak Oktober 2023, tidak ada yang kosong atau nol kecuali bar sesi berjalan (Close kosong, volume 0 — Yahoo mengirimnya bahkan sesudah bursa tutup, jadi dibuang eksplisit). Median volume per bulan 130–555 juta, rasio volume hari ini/kemarin di kuantil 1%–99% cuma 0,53–1,86, tanpa lompatan satuan. Besarnya tampaknya dalam lot, bukan lembar; untuk aturan ini yang penting hanya konsisten antar-hari. `uji_ulang_pasar.py` berhenti dengan galat bila volume IHSG kurang dari 95% terisi — tidak diganti proksi.
 
-Keadaan per 13 Nov 2026 di data uji ulang: FTD 12 November (hari ke-6 rally dari titik terendah 4 November), 5 DD masih aktif. Ini **konteks, bukan aturan beli** — lihat uji ulangnya di bawah.
+Keadaan per 29 Des 2026 di data uji ulang: keadaan NAIK sejak FTD 12 November berakhir 15 Desember (KOREKSI), percobaan rally baru sudah di hari ke-6 dari titik terendah 17 Desember tanpa FTD, 7 DD masih aktif, IHSG di bawah MA50. Ini **konteks, bukan aturan beli** — lihat uji ulangnya di bawah.
 
 ## Uji Ulang Filter Pasar (`uji_ulang_pasar.py`)
 
-Pertanyaannya: **apakah "boleh beli sejak FTD", "tahan bila DD ≥ 5", atau breadth memperbaiki aturan IHSG > MA50 untuk daftar swing?** Aturan sinyal, simulasi per sinyal, dan portofolio 10 posisi sama persis dengan [uji ulang Tren vs Swing](#uji-ulang-tren-vs-swing-uji_ulang_trenpy) (fungsinya dipakai ulang); yang diganti hanya filter pasarnya, dibaca pada penutupan malam sinyal. Periode sinyal 1 April 2024 – 18 November 2026 (625 hari bursa), 402 emiten, 20 urutan acak per portofolio.
+Pertanyaannya: **apakah "boleh beli sejak FTD", "tahan bila DD ≥ 5", atau breadth memperbaiki aturan IHSG > MA50 untuk daftar swing?** Aturan sinyal, simulasi per sinyal, dan portofolio 10 posisi sama persis dengan [uji ulang Tren vs Swing](#uji-ulang-tren-vs-swing-uji_ulang_trenpy) (fungsinya dipakai ulang); yang diganti hanya filter pasarnya, dibaca pada penutupan malam sinyal. Periode sinyal 1 April 2024 – 29 Desember 2026 (653 hari bursa), 402 emiten, 20 urutan acak per portofolio.
 
 ```bash
 python uji_ulang_pasar.py                         # tarik harga dari Yahoo
@@ -372,7 +372,7 @@ python uji_ulang_pasar.py --harga-csv harga.csv   # tanpa jaringan
 python scripts/uji_pasar.py                       # uji offline, data buatan
 ```
 
-Dijalankan di **Actions → Uji Ulang Filter Pasar → Run workflow** (`.github/workflows/uji-ulang-pasar.yml`); hasilnya di [`hasil/uji_ulang_pasar.md`](hasil/uji_ulang_pasar.md) dan `hasil/uji_ulang_pasar_*.{csv,json}`. Breadth dihitung ulang dengan `hitung_breadth()` dari harga yang sama, karena `hasil/breadth.csv` baru terisi MA50-nya Februari 2025; di 425 tanggal yang tumpang tindih selisihnya rata-rata 0,04 poin dan sisinya terhadap 50% sama di semua tanggal.
+Dijalankan di **Actions → Uji Ulang Filter Pasar → Run workflow** (`.github/workflows/uji-ulang-pasar.yml`); hasilnya di [`hasil/uji_ulang_pasar.md`](hasil/uji_ulang_pasar.md) dan `hasil/uji_ulang_pasar_*.{csv,json}`. Breadth dihitung ulang dengan `hitung_breadth()` dari harga yang sama, karena `hasil/breadth.csv` baru terisi MA50-nya Februari 2025; di 426 tanggal yang tumpang tindih selisihnya rata-rata 0,05 poin dan sisinya terhadap 50% sama di semua tanggal.
 
 **Kriteria "jelas lebih baik dari MA50"**, ditetapkan sebelum melihat angka: drawdown median lebih dangkal dengan rentang antar-urutan yang tidak tumpang tindih, **dan** total hasil tidak lebih rendah. Filter yang lebih sering menahan beli hampir pasti memangkas drawdown — karena itu kolom `HariBoleh%` dan baris saham acak ikut dibaca.
 
@@ -382,49 +382,49 @@ Dijalankan di **Actions → Uji Ulang Filter Pasar → Run workflow** (`.github/
 
 | Filter | Hari boleh beli | Swing: drawdown | Swing: total | Acak: drawdown | Acak: total |
 |---|---|---|---|---|---|
-| Tanpa filter | 100% | −52,9% (−61 … −46) | −8% | −47,7% | −19% |
-| **IHSG > MA50** (aturan sekarang) | 49% | **−23,4%** (−30 … −15) | **+111%** (+63 … +184) | −22,1% | +41% |
-| Sejak FTD | 21% | −33,5% (−39 … −27) | −25% | −33,5% | −23% |
-| IHSG > MA50 & sejak FTD | 11% | −7,5% (−9 … −6) | +33% (+21 … +40) | −9,0% | +7% |
-| Sejak FTD tanpa batas | 51% | −47,9% (−55 … −38) | −38% | −40,3% | −31% |
-| IHSG > MA50 & FTD tanpa batas | 36% | −24,9% (−29 … −21) | +35% (+11 … +52) | −19,2% | +45% |
-| DD aktif < 5 | 61% | −45,1% (−57 … −34) | −30% | −38,6% | −6% |
-| IHSG > MA50 & DD < 5 | 39% | −25,2% (−40 … −18) | +22% (−5 … +39) | −19,7% | +48% |
-| Breadth > 50% | 53% | −41,2% (−53 … −33) | +22% | −53,0% | +2% |
-| IHSG > MA50 & breadth > 50% | 48% | −18,9% (−24 … −12) | +107% (+55 … +214) | −20,5% | +63% |
+| Tanpa filter | 100% | −52,5% (−58 … −48) | −13% | −55,4% | −12% |
+| **IHSG > MA50** (aturan sekarang) | 47% | **−22,1%** (−27 … −15) | **+81%** (+52 … +210) | −22,8% | +42% |
+| Sejak FTD | 23% | −34,7% (−43 … −27) | −27% | −41,2% | −29% |
+| IHSG > MA50 & sejak FTD | 11% | −7,6% (−8 … −6) | +35% (+25 … +43) | −8,6% | +9% |
+| Sejak FTD tanpa batas | 52% | −46,7% (−59 … −36) | −31% | −44,3% | −19% |
+| IHSG > MA50 & FTD tanpa batas | 34% | −25,2% (−31 … −18) | +36% (+1 … +72) | −20,9% | +43% |
+| DD aktif < 5 | 61% | −46,5% (−57 … −39) | −38% | −41,8% | −2% |
+| IHSG > MA50 & DD < 5 | 37% | −24,5% (−33 … −15) | +33% (+8 … +50) | −19,6% | +40% |
+| Breadth > 50% | 52% | −44,4% (−53 … −33) | +10% | −51,4% | −14% |
+| IHSG > MA50 & breadth > 50% | 46% | −20,0% (−33 … −13) | +112% (+61 … +177) | −22,7% | +60% |
 
-Median 20 urutan acak, rentang min–maks dalam kurung. IHSG beli-dan-tahan: −28,0%, drawdown −46,3%.
+Median 20 urutan acak, rentang min–maks dalam kurung. IHSG beli-dan-tahan: −29,8%, drawdown −46,3%.
 
 ### Per sinyal, hari bursa ke-21 (selisih vs saham likuid acak)
 
 | Filter | Posisi | Selisih | ± SE | Median selisih | Mengalahkan acak |
 |---|---|---|---|---|---|
-| Tanpa filter | 1.839 | −0,53% | 0,55 | −2,91% | 39% |
-| IHSG > MA50 | 1.186 | −0,15% | 0,68 | −3,44% | 37% |
-| Sejak FTD | 368 | +0,71% | 1,42 | −0,81% | 46% |
-| IHSG > MA50 & sejak FTD | 175 | +2,44% | 1,95 | −0,06% | 50% |
-| Sejak FTD tanpa batas | 1.222 | −0,77% | 0,72 | −3,38% | 37% |
-| IHSG > MA50 & FTD tanpa batas | 886 | −0,42% | 0,87 | −4,11% | 36% |
-| DD aktif < 5 | 1.369 | −0,25% | 0,70 | −3,16% | 38% |
-| IHSG > MA50 & DD < 5 | 950 | −0,10% | 0,85 | −3,41% | 37% |
-| Breadth > 50% | 1.301 | −0,51% | 0,76 | −3,64% | 37% |
-| IHSG > MA50 & breadth > 50% | 1.130 | −0,08% | 0,70 | −3,50% | 37% |
+| Tanpa filter | 1.861 | −0,49% | 0,61 | −2,86% | 39% |
+| IHSG > MA50 | 1.181 | +0,04% | 0,68 | −3,33% | 38% |
+| Sejak FTD | 384 | +1,06% | 1,53 | −0,68% | 46% |
+| IHSG > MA50 & sejak FTD | 176 | +2,70% | 1,98 | +0,18% | 51% |
+| Sejak FTD tanpa batas | 1.219 | −0,57% | 0,78 | −3,28% | 38% |
+| IHSG > MA50 & FTD tanpa batas | 874 | −0,05% | 0,90 | −3,77% | 37% |
+| DD aktif < 5 | 1.376 | +0,13% | 0,72 | −2,91% | 39% |
+| IHSG > MA50 & DD < 5 | 947 | +0,44% | 0,86 | −3,17% | 38% |
+| Breadth > 50% | 1.315 | −0,38% | 0,90 | −3,45% | 38% |
+| IHSG > MA50 & breadth > 50% | 1.126 | +0,10% | 0,69 | −3,40% | 38% |
 
 ### Cara membacanya
 
 1. **Tidak ada yang jelas lebih baik dari MA50.** Tidak satu pun lolos kriteria di atas, termasuk FTD tanpa batas. MA50 tetap aturan beli; DD, FTD, dan breadth hanya ditampilkan sebagai konteks.
-2. **Sebagai pengganti MA50, semuanya lebih buruk.** FTD sendirian (−33,5%, total −25%), FTD tanpa batas sendirian (−47,9%, −38%), DD < 5 sendirian (−45,1%, −30%), breadth sendirian (−41,2%, +22%) — semuanya drawdown lebih dalam *dan* hasil lebih rendah.
-3. **"Tahan bila DD ≥ 5" di atas MA50 justru memperburuk:** drawdown sedikit lebih dalam (−25,2% vs −23,4%), total turun dari +111% ke +22%. DD ≥ 5 terjadi di 39% hari bursa — terlalu sering untuk jadi penanda bahaya di IHSG; ia juga menahan beli di reli.
-4. **MA50 + FTD memangkas drawdown ke −7,5%, tapi dengan cara yang murah:** beli hanya diizinkan di 11% hari bursa, total hasil turun ke +33% (CAGR 11,5% vs 32,7%), dan portofolio saham acak dengan filter yang sama juga turun ke −9,0%. Itu efek "jarang di pasar", bukan pembacaan yang lebih tajam. Selisih per sinyalnya +2,44% ± 1,95 — sekitar 1,25 SE, 175 posisi dari 56 tanggal beli, belum bisa dibedakan dari nol. Drawdown per satuan hasil (CAGR/drawdown 1,53 vs 1,40) kira-kira setara.
-5. **MA50 + FTD tanpa batas kalah dari MA50 saja di dua-duanya:** drawdown tidak membaik (−24,9% vs −23,4%, rentangnya tumpang tindih), total turun dari +111% ke +35%. Varian ini memang menangkap sebagian besar reli 2025 (lihat di bawah), tapi menambah satu FTD palsu di tengah kejatuhan 2026, dan di atas MA50 ia terutama memotong hari beli (36% vs 49%) yang ternyata menguntungkan.
-6. **MA50 + breadth > 50% paling mendekati:** drawdown −18,9% vs −23,4% dengan total hampir sama (+107% vs +111%), dan beli diizinkan di 48% vs 49% hari. Tapi rentang antar-urutannya tumpang tindih lebar (−24…−12 vs −30…−15), dan pada saham acak perbaikannya cuma −20,5% vs −22,1%. Arahnya menarik, besarnya masih di dalam derau satu siklus pasar.
-7. **Tidak ada filter yang membuat pemilihan sahamnya lebih pintar.** Median selisih per sinyal tetap negatif di semua filter; temuan lama (daftar swing ≈ saham acak) tidak berubah.
+2. **Sebagai pengganti MA50, semuanya lebih buruk.** FTD sendirian (−34,7%, total −27%), FTD tanpa batas sendirian (−46,7%, −31%), DD < 5 sendirian (−46,5%, −38%), breadth sendirian (−44,4%, +10%) — semuanya drawdown lebih dalam *dan* hasil lebih rendah.
+3. **"Tahan bila DD ≥ 5" di atas MA50 justru memperburuk:** drawdown sedikit lebih dalam (−24,5% vs −22,1%), total turun dari +81% ke +33%. DD ≥ 5 terjadi di 39% hari bursa — terlalu sering untuk jadi penanda bahaya di IHSG; ia juga menahan beli di reli.
+4. **MA50 + FTD memangkas drawdown ke −7,6%, tapi dengan cara yang murah:** beli hanya diizinkan di 11% hari bursa, total hasil turun ke +35% (CAGR 11,5% vs 24,1%), dan portofolio saham acak dengan filter yang sama juga turun ke −8,6%. Itu efek "jarang di pasar", bukan pembacaan yang lebih tajam. Selisih per sinyalnya +2,70% ± 1,98 — sekitar 1,4 SE, 176 posisi dari 57 tanggal beli, belum bisa dibedakan dari nol. Per satuan drawdown (CAGR/drawdown 1,51 vs 1,09) ia sekarang lebih baik dari MA50 saja, tapi angka itu bertumpu pada median 40 transaksi portofolio dalam hampir tiga tahun — terlalu sedikit untuk dipegang.
+5. **MA50 + FTD tanpa batas kalah dari MA50 saja di dua-duanya:** drawdown tidak membaik (−25,2% vs −22,1%, rentangnya tumpang tindih), total turun dari +81% ke +36%. Varian ini memang menangkap sebagian besar reli 2025 (lihat di bawah), tapi menambah satu FTD palsu di tengah kejatuhan 2026, dan di atas MA50 ia terutama memotong hari beli (34% vs 47%) yang ternyata menguntungkan.
+6. **MA50 + breadth > 50% paling mendekati:** drawdown −20,0% vs −22,1% dengan total lebih tinggi (+112% vs +81%), dan beli diizinkan di 46% vs 47% hari. Tapi rentang antar-urutannya tumpang tindih lebar (−33…−13 vs −27…−15), dan pada saham acak drawdown-nya praktis sama (−22,7% vs −22,8%). Arahnya menarik, besarnya masih di dalam derau satu siklus pasar.
+7. **Tidak ada filter yang membuat pemilihan sahamnya lebih pintar.** Median selisih per sinyal negatif di semua filter kecuali MA50 + FTD (+0,18%, praktis nol); temuan lama (daftar swing ≈ saham acak) tidak berubah.
 
 ### Kelemahan FTD versi ini — penting dibaca
 
-Dengan aturan "FTD hanya di hari ke-4–7, sesudah itu tunggu titik terendah baru", IHSG cuma berkeadaan NAIK 20,8% dari periode uji, dalam enam blok: 28 Jun – 2 Agu 2024, 25–28 Nov 2024, 17–26 Feb 2025, 1–29 Apr 2026, 12 Jun – 21 Sep 2026, dan sejak 12 Nov 2026. **Seluruh reli Mei 2025 – Januari 2026 (IHSG ±6.500 → 9.135) terlewat**: percobaan rally sesudah titik terendah awal April 2025 habis di hari ke-7 (21 April) tanpa hari yang naik ≥ 1,25% bervolume lebih tinggi; satu percobaan lagi (24 Juni – 3 Juli 2025) juga habis tanpa FTD; sesudah itu IHSG naik sampai puncaknya 20 Januari 2026 tanpa mencetak titik terendah 25 sesi yang baru — jadi tidak ada percobaan rally untuk dihitung.
+Dengan aturan "FTD hanya di hari ke-4–7, sesudah itu tunggu titik terendah baru", IHSG cuma berkeadaan NAIK 22,8% dari periode uji, dalam enam blok: 28 Jun – 2 Agu 2024, 25–28 Nov 2024, 17–26 Feb 2025, 1–29 Apr 2026, 12 Jun – 21 Sep 2026, dan 12 Nov – 14 Des 2026. **Seluruh reli Mei 2025 – Januari 2026 (IHSG ±6.500 → 9.135) terlewat**: percobaan rally sesudah titik terendah awal April 2025 habis di hari ke-7 (21 April) tanpa hari yang naik ≥ 1,25% bervolume lebih tinggi; satu percobaan lagi (24 Juni – 3 Juli 2025) juga habis tanpa FTD; sesudah itu IHSG naik sampai puncaknya 20 Januari 2026 tanpa mencetak titik terendah 25 sesi yang baru — jadi tidak ada percobaan rally untuk dihitung.
 
-**Varian tanpa batas hari ke-7 (diuji 18 Nov 2026)** — praktik IBD, yang masih mengakui FTD sesudah hari ke-7 — memperbaiki persis kelemahan itu: FTD naik dari 6 ke 11 kali dan keadaan NAIK dari 20,8% ke 51,0% hari bursa. Reli 2025 sebagian besar tertangkap: 22 Apr – 20 Jun 2025 (IHSG +5,6%) dan 12 Agu 2025 – 27 Jan 2026 (+15,3%). Tapi ia juga menyalakan FTD 11 Februari 2026, di tengah kejatuhan IHSG dari 9.135 (20 Januari) ke ±5.300 (keadaan NAIK sampai 6 Maret, IHSG 8.291 → 7.586, −8,5%), plus dua FTD lain (15 Mei 2024 dan 15 Januari 2025) yang hanya bertahan 2–3 minggu dengan IHSG sedikit turun. Hasil akhirnya [di tabel di atas](#portofolio-10-posisi-tahan-21-hari-bursa): sendirian lebih buruk dari FTD lama, dan di atas MA50 lebih buruk dari MA50 saja. Jadi angka "sejak FTD" yang buruk bukan semata akibat batas hari ke-7; di IHSG periode ini, FTD dalam kedua versinya tidak menambah apa pun di atas MA50.
+**Varian tanpa batas hari ke-7 (diuji 18 Nov 2026)** — praktik IBD, yang masih mengakui FTD sesudah hari ke-7 — memperbaiki persis kelemahan itu: FTD naik dari 6 ke 11 kali dan keadaan NAIK dari 22,8% ke 51,8% hari bursa. Reli 2025 sebagian besar tertangkap: 22 Apr – 20 Jun 2025 (IHSG +5,6%) dan 12 Agu 2025 – 27 Jan 2026 (+15,3%). Tapi ia juga menyalakan FTD 11 Februari 2026, di tengah kejatuhan IHSG dari 9.135 (20 Januari) ke ±5.300 (keadaan NAIK sampai 6 Maret, IHSG 8.291 → 7.586, −8,5%), plus dua FTD lain (15 Mei 2024 dan 15 Januari 2025) yang hanya bertahan 2–3 minggu dengan IHSG sedikit turun. Hasil akhirnya [di tabel di atas](#portofolio-10-posisi-tahan-21-hari-bursa): sendirian lebih buruk dari FTD lama, dan di atas MA50 lebih buruk dari MA50 saja. Jadi angka "sejak FTD" yang buruk bukan semata akibat batas hari ke-7; di IHSG periode ini, FTD dalam kedua versinya tidak menambah apa pun di atas MA50.
 
 Batas lain sama dengan uji ulang Tren vs Swing: bias survivorship (universe hari ini), satu siklus pasar, portofolio tanpa pembulatan lot. Matematikanya — DD, umur 25 sesi, gugur 5%, hari rally, FTD, tembus titik terendah, tanpa look-ahead, dan filter gabungan = irisan — diuji terhadap deret buatan di `scripts/uji_pasar.py`.
 
@@ -455,7 +455,7 @@ Run malam menulis `hasil/tren.csv` (TT = 8 dan nilai transaksi ≥ Rp5 miliar) d
 
 ## Uji Ulang Tren vs Swing (`uji_ulang_tren.py`)
 
-Pertanyaannya: **apakah daftar Tren lebih baik dari daftar swing, dan dari saham likuid acak?** Pick nyata `tren.csv` baru terkumpul sejak November 2026, jadi jawaban sementara datang dari uji ulang: aturan yang sama diterapkan ke histori harga universe hari ini, **1 April 2024 – 13 November 2026** (623 hari bursa, 402 emiten), seolah screening malam sudah berjalan sejak itu.
+Pertanyaannya: **apakah daftar Tren lebih baik dari daftar swing, dan dari saham likuid acak?** Pick nyata `tren.csv` baru terkumpul sejak November 2026, jadi jawaban sementara datang dari uji ulang: aturan yang sama diterapkan ke histori harga universe hari ini, **1 April 2024 – 29 Desember 2026** (653 hari bursa, 402 emiten), seolah screening malam sudah berjalan sejak itu.
 
 ```bash
 python uji_ulang_tren.py                          # tarik harga dari Yahoo (~2 menit)
@@ -480,36 +480,36 @@ Karena butuh Yahoo, ia dijalankan di **Actions → Uji Ulang Tren vs Swing → R
 
 | Aturan | Filter | Posisi | Selisih vs acak | ± SE | Median selisih | Pangkas 5% | Tanpa 10 emiten teratas | Mengalahkan acak |
 |---|---|---|---|---|---|---|---|---|
-| swing | — | 1.839 | −0,49% | 0,55 | −2,92% | −2,17% | −1,51% | 39% |
-| swing | IHSG > MA50 | 1.189 | −0,04% | 0,69 | −3,52% | −2,29% | −1,63% | 37% |
-| tt8 | — | 1.029 | **+3,30%** | 1,00 | −2,62% | −0,07% | +0,89% | 44% |
-| tt8 | IHSG > MA50 | 736 | **+5,03%** | 1,93 | −2,75% | +1,07% | +1,65% | 45% |
-| tt7 | — | 1.571 | +2,33% | 0,71 | −2,73% | −0,58% | +0,79% | 43% |
-| tt7 | IHSG > MA50 | 1.141 | +3,22% | 1,29 | −2,86% | −0,04% | +0,96% | 43% |
-| rs80 | — | 1.409 | +3,10% | 0,96 | −1,89% | +0,01% | +1,36% | 44% |
-| rs80 | IHSG > MA50 | 947 | +5,18% | 2,13 | −1,92% | +1,34% | +2,54% | 46% |
+| swing | — | 1.861 | −0,49% | 0,61 | −2,86% | −2,08% | −1,50% | 39% |
+| swing | IHSG > MA50 | 1.181 | +0,04% | 0,68 | −3,33% | −2,16% | −1,50% | 38% |
+| tt8 | — | 1.046 | **+3,09%** | 0,93 | −2,37% | +0,02% | +0,75% | 44% |
+| tt8 | IHSG > MA50 | 733 | **+4,86%** | 1,88 | −2,46% | +1,27% | +1,55% | 45% |
+| tt7 | — | 1.603 | +2,21% | 0,66 | −2,70% | −0,45% | +0,69% | 43% |
+| tt7 | IHSG > MA50 | 1.137 | +3,13% | 1,19 | −2,67% | +0,16% | +0,86% | 43% |
+| rs80 | — | 1.457 | +2,85% | 0,91 | −1,85% | +0,06% | +1,18% | 45% |
+| rs80 | IHSG > MA50 | 945 | +4,79% | 2,17 | −2,11% | +1,27% | +2,17% | 46% |
 
-SE = galat baku yang dihitung per tanggal beli (pick di sesi yang sama bergerak bersama, jadi bukan sampel bebas). "Pangkas 5%" membuang 5% posisi teratas dan terbawah; "tanpa 10 emiten teratas" membuang semua posisi dari 10 emiten penyumbang selisih terbesar. Di hari ke-5 dan ke-10 polanya sama, lebih kecil: tt8 +0,84% dan +1,65%, swing −0,23% dan −0,19%.
+SE = galat baku yang dihitung per tanggal beli (pick di sesi yang sama bergerak bersama, jadi bukan sampel bebas). "Pangkas 5%" membuang 5% posisi teratas dan terbawah; "tanpa 10 emiten teratas" membuang semua posisi dari 10 emiten penyumbang selisih terbesar. Di hari ke-5 dan ke-10 polanya sama, lebih kecil: tt8 +0,94% dan +1,93%, swing −0,19% dan −0,06%.
 
 ### Hasilnya: portofolio 10 posisi
 
 | Aturan | Drawdown terdalam, tanpa filter | Drawdown terdalam, IHSG > MA50 | Total hasil, IHSG > MA50 |
 |---|---|---|---|
-| swing | −55% | **−25%** | +96% (+44 … +156) |
-| tt8 | −55% | −32% | +114% (+46 … +221) |
-| tt7 | −52% | −29% | +133% (+57 … +367) |
-| rs80 | −56% | −38% | +150% (+60 … +471) |
-| saham likuid acak | −51% | −22% | +47% (+0 … +155) |
-| IHSG beli-dan-tahan | −46% | | −27% (total, tanpa filter) |
+| swing | −52% | **−22%** | +81% (+52 … +210) |
+| tt8 | −51% | −31% | +193% (+44 … +401) |
+| tt7 | −53% | −26% | +166% (+47 … +379) |
+| rs80 | −64% | −35% | +200% (+67 … +561) |
+| saham likuid acak | −55% | −23% | +42% (−3 … +121) |
+| IHSG beli-dan-tahan | −46% | | −30% (total, tanpa filter) |
 
 Median 20 urutan acak; angka dalam kurung rentang min–maks.
 
 ### Cara membacanya
 
 1. **Dibanding swing: ya, Tren lebih baik.** Di setiap ukuran — rata-rata, pangkas 5%, tanpa 10 emiten teratas — tt8 di atas swing, dengan atau tanpa filter. Swing sendiri kembali terkonfirmasi tidak punya kemampuan memilih (selisih ≈ 0, mediannya justru −3%), sama dengan uji ulang sebelumnya.
-2. **Dibanding saham acak: belum terbukti.** Rata-rata selisih tt8 +3,3% (sekitar 3 SE dari nol) terlihat kuat, tapi **median pick-nya tetap kalah −2,6%** dan hanya 44% posisi mengalahkan saham acak. Keunggulannya datang dari ekor kanan: 10 emiten (BUVA, WIFI, JARR, INDS, INET, NATO, MLPT, PTRO, CBRE, ASLI) menyumbang ±75% total selisih tt8. Buang 5% posisi ekstrem dan selisihnya jadi −0,07%. Itu bukan otomatis cacat — strategi momentum memang hidup dari sedikit pemenang besar — tapi justru ekor kanan inilah yang paling terkena bias survivorship (lihat di bawah).
-3. **Tidak konsisten antar-periode.** Selisih tt8 per semester (tanpa filter): 2024-S1 −2,6%, 2024-S2 +3,2%, 2025-S1 +1,7%, **2025-S2 +8,3%**, 2026-S1 −3,4%, 2026-S2 +6,2%. Satu semester reli menyumbang sebagian besar hasilnya.
-4. **Tren tidak melindungi dari pasar turun.** Tanpa filter, semua daftar — termasuk saham acak — jatuh −51% s.d. −56%. Dengan filter IHSG > MA50, drawdown Tren (−32%) justru **lebih dalam** daripada swing (−25%) dan saham acak (−22%); RS ≥ 80 paling dalam (−38%). Total hasilnya lebih tinggi, tapi rentang antar-urutannya sangat lebar.
+2. **Dibanding saham acak: belum terbukti.** Rata-rata selisih tt8 +3,1% (sekitar 3,3 SE dari nol) terlihat kuat, tapi **median pick-nya tetap kalah −2,4%** dan hanya 44% posisi mengalahkan saham acak. Keunggulannya datang dari ekor kanan: 10 emiten (BUVA, WIFI, JARR, INDS, INET, MLPT, NATO, PTRO, RMKE, FPNI) menyumbang ±77% total selisih tt8. Buang 5% posisi ekstrem dan selisihnya jadi +0,02%. Itu bukan otomatis cacat — strategi momentum memang hidup dari sedikit pemenang besar — tapi justru ekor kanan inilah yang paling terkena bias survivorship (lihat di bawah).
+3. **Tidak konsisten antar-periode.** Selisih tt8 per semester (tanpa filter): 2024-S1 −2,7%, 2024-S2 +3,2%, 2025-S1 +2,3%, **2025-S2 +7,7%**, 2026-S1 −3,1%, 2026-S2 +4,6%. Satu semester reli menyumbang sebagian besar hasilnya.
+4. **Tren tidak melindungi dari pasar turun.** Tanpa filter, semua daftar — termasuk saham acak — jatuh −51% s.d. −64%. Dengan filter IHSG > MA50, drawdown Tren (−31%) justru **lebih dalam** daripada swing (−22%) dan saham acak (−23%); RS ≥ 80 paling dalam (−35%). Total hasilnya lebih tinggi, tapi rentang antar-urutannya sangat lebar.
 5. **Filter IHSG > MA50 tetap aturan yang paling berpengaruh**, di semua daftar: drawdown kira-kira separuhnya.
 6. **TT 8/8 tidak lebih baik dari RS ≥ 80 saja.** Syarat MA-nya hampir tidak menambah apa-apa di atas RS; TT ≥ 7 lebih lemah dari keduanya.
 
@@ -519,11 +519,11 @@ Median 20 urutan acak; angka dalam kurung rentang min–maks.
 
 Universe-nya daftar emiten **hari ini**: 400 emiten terbesar per hari ini (`tickers/idx.txt`) plus daftar kurasi. Emiten yang dulu naik lalu ambruk, mengecil, atau delisting tidak ada di data. Akibatnya:
 
-- **Angka absolut terlalu bagus.** Contoh paling jelas: portofolio saham likuid acak dengan filter IHSG menghasilkan +47%, sementara IHSG sendiri −27% di periode yang sama. Sebagian besar selisih itu adalah bias universe, bukan kepintaran.
+- **Angka absolut terlalu bagus.** Contoh paling jelas: portofolio saham likuid acak dengan filter IHSG menghasilkan +42%, sementara IHSG sendiri −30% di periode yang sama. Sebagian besar selisih itu adalah bias universe, bukan kepintaran.
 - **Aturan momentum terkena paling parah.** TT dan RS membeli saham yang sedang naik kencang. Saham yang naik ratusan persen lalu bertahan besar ada di universe hari ini *karena* kenaikan itu — dan merekalah 10 penyumbang terbesar di atas. Saham yang naik kencang lalu ambruk keluar dari 400 terbesar dan hilang dari data, padahal Tren juga akan membelinya.
 - **Kolom selisih hanya menghapus sebagian.** Saham acak diambil dari universe yang sama sehingga ikut menikmati bias itu, tapi tidak sebesar daftar yang justru menyaring saham terkuat.
 
-Batas lain: uji ini satu siklus pasar (reli 2025, kejatuhan Januari–Juni 2026); portofolio tidak membulatkan lot dan menjual emiten yang disuspensi di penutupan terakhirnya; angka bisa bergeser sedikit (±1% jumlah posisi) antar-run karena Yahoo kadang mengirim data yang sedikit berbeda. Simulasi portofolio di sini tidak identik dengan uji ulang filter IHSG terdahulu (skripnya tidak ada di repo), jadi drawdown swing-nya sedikit berbeda (−55% / −25% di sini, −58% / −18% di sana) — kesimpulannya sama.
+Batas lain: uji ini satu siklus pasar (reli 2025, kejatuhan Januari–Juni 2026); portofolio tidak membulatkan lot dan menjual emiten yang disuspensi di penutupan terakhirnya; angka bisa bergeser sedikit (±1% jumlah posisi) antar-run karena Yahoo kadang mengirim data yang sedikit berbeda. Simulasi portofolio di sini dipakai ulang oleh [uji ulang filter pasar](#uji-ulang-filter-pasar-uji_ulang_pasarpy), jadi angka swing-nya sama di kedua tempat (−52,5% tanpa filter, −22,1% dengan IHSG > MA50); angka di [Kondisi Pasar](#kondisi-pasar-ihsg-vs-ma50) memakai hasil yang sama.
 
 ## Kolom Status
 
