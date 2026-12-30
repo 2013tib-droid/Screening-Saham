@@ -22,6 +22,7 @@ berikutnya cuma menyentuh emiten yang datanya sudah basi.
 Pemakaian:
     python scripts/perbarui_fundamental.py                    # seluruh universe
     python scripts/perbarui_fundamental.py --maks-umur 80     # hanya yang sudah basi
+    python scripts/perbarui_fundamental.py --hanya-tertinggal # hanya yang periodenya tertinggal
     python scripts/perbarui_fundamental.py --tickers tickers/lq45.txt
 """
 
@@ -99,6 +100,72 @@ ALIAS = {
 # jaraknya jauh lebih panjang berarti ada kuartal yang hilang dari data Yahoo
 # dan penjumlahannya akan melompati lubang itu.
 TTM_MIN_HARI, TTM_MAKS_HARI = 225, 315
+
+# Batas penyampaian laporan ke IDX: (bulan, tanggal akhir periode) -> batas.
+# Semester I dipakai batas laporan tanpa reviu (akhir Juli); emiten yang
+# lapkeunya direviu atau diaudit boleh sampai Agustus/September, dan mereka
+# akan tetap terambil oleh run mingguan sesudahnya.
+BATAS_LAPKEU = [
+    ((3, 31), (4, 30)),    # kuartal I       -> 30 April
+    ((6, 30), (7, 31)),    # semester I      -> 31 Juli
+    ((9, 30), (10, 31)),   # kuartal III     -> 31 Oktober
+    ((12, 31), (3, 31)),   # tahunan audited -> 31 Maret tahun berikutnya
+]
+
+
+def periode_wajib(hari: date) -> date:
+    """Akhir periode lapkeu terbaru yang batas penyampaiannya sudah lewat.
+
+    Ini patokan "tertinggal": emiten yang kolom Periode-nya lebih tua dari
+    tanggal ini mestinya sudah punya laporan yang lebih baru. Per 30 Desember
+    hasilnya 30 September (kuartal III, batas 31 Oktober); laporan tahunan baru
+    jadi patokan sesudah 31 Maret.
+    """
+    calon = []
+    for tahun in (hari.year - 2, hari.year - 1, hari.year):
+        for (bp, tp), (bb, tb) in BATAS_LAPKEU:
+            akhir = date(tahun, bp, tp)
+            batas = date(tahun + (1 if bp == 12 else 0), bb, tb)
+            if batas < hari:
+                calon.append(akhir)
+    return max(calon)
+
+
+def _kosong(v) -> bool:
+    return v is None or v == "" or (isinstance(v, float) and v != v)
+
+
+def _sama_isi(baru: dict, lama: dict) -> bool:
+    """Apakah baris baru sama dengan baris cache, selain stempel Diperbarui.
+
+    Run mingguan menarik ulang emiten yang Yahoo-nya belum berubah. Tanpa
+    pemeriksaan ini tiap Sabtu menghasilkan commit yang isinya cuma ratusan
+    stempel tanggal, dan Diperbarui berhenti berarti "kapan angkanya berubah".
+    """
+    for k in KOLOM_FUNDAMENTAL:
+        if k == "Diperbarui":
+            continue
+        a, b = baru.get(k), lama.get(k)
+        if _kosong(a) and _kosong(b):
+            continue
+        if _kosong(a) or _kosong(b):
+            return False
+        try:
+            fa, fb = float(a), float(b)
+        except (TypeError, ValueError):
+            if str(a) != str(b):
+                return False
+            continue
+        if abs(fa - fb) > 1e-9 * max(1.0, abs(fa), abs(fb)):
+            return False
+    return True
+
+
+def _tanggal(teks) -> date | None:
+    try:
+        return date.fromisoformat(str(teks)[:10])
+    except ValueError:
+        return None
 
 
 _KURS: dict[str, float] = {"IDR": 1.0}
@@ -444,14 +511,24 @@ def _nilai_tahun(tahunan: pd.DataFrame | None, kunci: str, mundur: int) -> float
 
 
 def ambil_fundamental(tickers: list[str], lama: pd.DataFrame,
-                      maks_umur: int) -> pd.DataFrame:
-    """Ambil lapkeu tiap emiten; baris lama dipertahankan bila masih segar/gagal."""
+                      maks_umur: int, hanya_tertinggal: bool = False,
+                      hari_ini: date | None = None) -> pd.DataFrame:
+    """Ambil lapkeu tiap emiten; baris lama dipertahankan bila masih segar/gagal.
+
+    `hanya_tertinggal`: lewati emiten yang Periode-nya sudah mencapai
+    periode_wajib(). Inilah yang dipakai run mingguan. Yahoo memasukkan lapkeu
+    IDX berminggu-minggu sesudah batas penyampaian, jadi satu run per musim
+    selalu meninggalkan sebagian emiten di periode lama: run 5 Nov 2026
+    menemukan kuartal III untuk 212 emiten, 176 lainnya masih Juni, dan tidak
+    ada run lagi sampai April.
+    """
     import yfinance as yf
 
     peta_lama = ({r["Ticker"]: r for _, r in lama.iterrows()}
                  if not lama.empty else {})
-    hari_ini = date.today()
-    baris, dilewati, gagal = [], 0, 0
+    hari_ini = hari_ini or date.today()
+    wajib = periode_wajib(hari_ini)
+    baris, dilewati, gagal, ditahan = [], 0, 0, 0
 
     for i, tkr in enumerate(tickers, 1):
         kode = tkr.removesuffix(".JK")
@@ -464,6 +541,13 @@ def ambil_fundamental(tickers: list[str], lama: pd.DataFrame,
             except ValueError:
                 umur = None
             if umur is not None and umur < maks_umur:
+                baris.append(sebelumnya.to_dict())
+                dilewati += 1
+                continue
+
+        if hanya_tertinggal and sebelumnya is not None:
+            periode_lama = _tanggal(sebelumnya.get("Periode"))
+            if periode_lama is not None and periode_lama >= wajib:
                 baris.append(sebelumnya.to_dict())
                 dilewati += 1
                 continue
@@ -486,6 +570,22 @@ def ambil_fundamental(tickers: list[str], lama: pd.DataFrame,
                 baris.append(sebelumnya.to_dict())
                 gagal += 1
                 continue
+            # Jangan pernah mundur: Yahoo sesekali mengirim laporan yang
+            # kolom kuartal terbarunya hilang. Baris cache yang periodenya
+            # lebih baru lebih benar daripada jawaban hari ini.
+            periode_baru = _tanggal(data["Periode"])
+            periode_lama = (_tanggal(sebelumnya.get("Periode"))
+                            if sebelumnya is not None else None)
+            if (periode_baru is not None and periode_lama is not None
+                    and periode_baru < periode_lama):
+                print(f"      periode {periode_baru} lebih tua dari cache "
+                      f"{periode_lama} — baris lama dipertahankan", file=sys.stderr)
+                baris.append(sebelumnya.to_dict())
+                ditahan += 1
+                continue
+            if sebelumnya is not None and _sama_isi(data, sebelumnya.to_dict()):
+                baris.append(sebelumnya.to_dict())
+                continue
             baris.append(data)
         except Exception as e:
             print(f"      gagal: {type(e).__name__}: {e}", file=sys.stderr)
@@ -494,9 +594,17 @@ def ambil_fundamental(tickers: list[str], lama: pd.DataFrame,
                 baris.append(sebelumnya.to_dict())
 
     print(f"\n{len(baris)} emiten di cache "
-          f"({dilewati} dilewati karena masih segar, {gagal} gagal/kosong).",
+          f"({dilewati} dilewati karena masih segar, {gagal} gagal/kosong, "
+          f"{ditahan} ditahan karena Yahoo mengirim periode lebih tua).",
           file=sys.stderr)
     return pd.DataFrame(baris, columns=KOLOM_FUNDAMENTAL)
+
+
+def hitung_tertinggal(df: pd.DataFrame, hari_ini: date | None = None) -> int:
+    """Jumlah baris yang Periode-nya kosong atau lebih tua dari periode_wajib()."""
+    wajib = periode_wajib(hari_ini or date.today())
+    return int(sum(1 for p in df["Periode"]
+                   if (_tanggal(p) is None or _tanggal(p) < wajib)))
 
 
 def main() -> int:
@@ -510,6 +618,9 @@ def main() -> int:
     p.add_argument("--maks-umur", type=int, default=0, metavar="HARI",
                    help="lewati emiten yang barisnya lebih baru dari ini "
                         "(0 = ambil ulang semua; 80 cocok untuk run bulanan)")
+    p.add_argument("--hanya-tertinggal", action="store_true",
+                   help="hanya ambil emiten yang Periode-nya lebih tua dari "
+                        "periode lapkeu terbaru yang batas penyampaiannya sudah lewat")
     args = p.parse_args()
 
     tickers, _ = baca_daftar_ticker(args.tickers)
@@ -521,7 +632,7 @@ def main() -> int:
     lama = pd.read_csv(path) if path.exists() else pd.DataFrame()
 
     print(f"Mengambil laporan keuangan {len(tickers)} emiten ...", file=sys.stderr)
-    df = ambil_fundamental(tickers, lama, args.maks_umur)
+    df = ambil_fundamental(tickers, lama, args.maks_umur, args.hanya_tertinggal)
 
     if df.empty:
         print("Tidak ada data yang berhasil diambil — cache lama dipertahankan.",
@@ -531,8 +642,9 @@ def main() -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path, index=False)
     terisi = df["Periode"].notna().sum()
-    print(f"Disimpan ke {path} ({terisi}/{len(df)} punya periode lapkeu).",
-          file=sys.stderr)
+    print(f"Disimpan ke {path} ({terisi}/{len(df)} punya periode lapkeu; "
+          f"{hitung_tertinggal(df)} masih lebih tua dari "
+          f"{periode_wajib(date.today())}).", file=sys.stderr)
     return 0
 
 
