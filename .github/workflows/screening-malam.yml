@@ -149,6 +149,17 @@ jobs:
           --max-rsi 65 --di-atas-ma200 --min-volspike 1.2 --min-nilai 5
           --output hasil/swing.csv
 
+      # Uji paralel (sejak 30 Des 2026): daftar swing yang sama, disaring lagi
+      # dengan Skor fundamental >= 70. Diambil dari swing.csv supaya pasti
+      # himpunan bagiannya. Tidak dipakai SMC, broker, atau dashboard utama —
+      # hanya diuji winrate dengan aturan yang sama (langkah "Uji winrate
+      # swing + Skor 70" di bawah). README: "Uji Paralel Swing + Skor ≥ 70".
+      - name: Screening swing + Skor >= 70 (uji paralel)
+        if: steps.data.outputs.baru == 'true'
+        run: >
+          python screener.py --dari-csv hasil/swing.csv --min-skor 70
+          --output hasil/swing70.csv
+
       # Ambang "medium risk": PBV 3,5 supaya blue chip berkualitas yang selalu
       # dihargai premium (BBCA, SIDO) tidak otomatis tersaring keluar.
       - name: Screening value (PER <= 15, PBV <= 3.5, ROE >= 15%)
@@ -290,6 +301,22 @@ jobs:
             python uji_winrate.py --daftar tren --harga-csv "$harga"
           else
             python uji_winrate.py --daftar tren
+          fi
+
+      # Aturan sama persis, arsip sendiri (hasil/riwayat_swing70.csv,
+      # hasil/winrate_swing70*.csv). Harga dipakai ulang dari langkah swing:
+      # swing70.csv himpunan bagian swing.csv, jadi pick-nya selalu tercakup.
+      # Malam saat swing70.csv kosong langkah ini keluar dengan kode 1 selama
+      # arsipnya masih kosong — wajar, sama dengan daftar tren.
+      - name: Uji winrate swing + Skor 70
+        if: steps.data.outputs.baru == 'true'
+        continue-on-error: true
+        run: |
+          harga="$RUNNER_TEMP/harga-winrate.csv"
+          if [ -f "$harga" ]; then
+            python uji_winrate.py --daftar swing70 --harga-csv "$harga"
+          else
+            python uji_winrate.py --daftar swing70
           fi
 
       - name: Commit hasil
