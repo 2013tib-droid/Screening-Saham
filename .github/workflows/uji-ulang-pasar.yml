@@ -46,6 +46,7 @@ jobs:
           python scripts/uji_winrate.py
           python scripts/uji_ulang_tren.py
           python scripts/uji_pasar.py
+          python scripts/uji_status_data.py
 
       # uji_ulang_pasar.py berhenti dengan kode 1 bila volume ^JKSE tidak
       # terisi — DD/FTD tidak diganti proksi diam-diam.

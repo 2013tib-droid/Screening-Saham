@@ -108,6 +108,7 @@
     background: var(--pos-fg);
     vertical-align: middle;
   }
+  .titik.basi { background: var(--warn-fg); }
 
   /* ---- Kartu ringkasan ---- */
   .tiles {
@@ -649,7 +650,7 @@
 <div class="wrap">
   <header>
     <h1><span class="ikon">📈</span>Screening Saham IDX</h1>
-    <p><span class="titik"></span><span id="pembaruan">Memuat data …</span></p>
+    <p><span class="titik" id="titik-data"></span><span id="pembaruan">Memuat data …</span></p>
     <a class="lain" href="winrate.html">Uji winrate daftar swing →</a>
   </header>
 
@@ -1850,21 +1851,53 @@ async function muat() {
       state.data.broker.filter(r => r.Bandar === "Akumulasi").length;
     document.getElementById("tiles").hidden = false;
 
-    const p = document.getElementById("pembaruan");
-    if (meta && meta.diperbarui) {
-      const kapan = new Intl.DateTimeFormat("id-ID", {
-        weekday: "long", day: "numeric", month: "long", year: "numeric",
-        hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
-      }).format(new Date(meta.diperbarui));
-      p.textContent = `Data penutupan terakhir · diperbarui ${kapan} WIB`;
-    } else {
-      p.textContent = "Data penutupan terakhir";
-    }
+    tampilkanPembaruan(meta);
   } catch {
     state.gagal = true;
     document.getElementById("pembaruan").textContent = "Data belum tersedia";
   }
   render();
+}
+
+// Header: per penutupan KAPAN datanya, kapan run-nya, dan apakah ada yang
+// tertinggal. "Data penutupan terakhir" saja tidak cukup: run bisa jalan
+// sementara Yahoo belum memperbarui bar-nya (run 28 Des 2026 masih berisi
+// penutupan 23 Des), dan pembaca tidak punya cara lain untuk tahu.
+// tanggalData & emitenTertinggal ditulis scripts/status_data.py; meta.json
+// dari run lama yang belum punya keduanya tetap terbaca seperti dulu.
+function tampilkanPembaruan(meta) {
+  const p = document.getElementById("pembaruan");
+  const titik = document.getElementById("titik-data");
+  if (!meta || !meta.diperbarui) {
+    p.textContent = "Data penutupan terakhir";
+    return;
+  }
+  const run = new Date(meta.diperbarui);
+  const kapan = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
+  }).format(run);
+  if (!meta.tanggalData) {
+    p.textContent = `Data penutupan terakhir · diperbarui ${kapan} WIB`;
+    return;
+  }
+  const tglData = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  }).format(new Date(`${meta.tanggalData}T00:00:00Z`));
+  const bagian = [`Data penutupan ${tglData}`, `diperbarui ${kapan} WIB`];
+  const total = Number(meta.emiten) || 0;
+  const tertinggal = Number(meta.emitenTertinggal) || 0;
+  if (tertinggal > 0) {
+    bagian.push(`${tertinggal} emiten masih memakai data lebih lama`);
+  }
+  // Basi: lebih dari 4 hari kalender sejak tanggal data (sama dengan aturan
+  // bilah kondisi pasar — akhir pekan panjang pun tidak sampai 4 hari bursa
+  // terlewat), atau lebih dari 10% emiten tertinggal.
+  const umur = (Date.now() - new Date(`${meta.tanggalData}T09:00:00Z`)) / 864e5;
+  const basi = umur > 4 || (total > 0 && tertinggal > total * 0.1);
+  titik.classList.toggle("basi", basi);
+  titik.title = basi ? "Data belum diperbarui — cek tanggal penutupannya" : "";
+  p.textContent = bagian.join(" · ");
 }
 
 // ---- Panel rincian satu emiten ---------------------------------------------

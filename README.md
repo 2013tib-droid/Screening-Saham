@@ -307,7 +307,7 @@ Ini satu-satunya aturan yang dalam uji ulang April 2024 – September 2026 konsi
 
 Baris kedua penting: filter ini **tidak membuat pemilihan sahamnya lebih pintar**. Yang ia lakukan adalah menahan pembelian selama pasar sedang jatuh — terutama Januari–Juni 2026, ketika IHSG turun dari 9.135 ke 5.342 dan rata-rata posisi swing yang dibuka di semester itu rugi 9% dalam sebulan. MA200 ikut ditampilkan sebagai konteks: di atas MA50 tapi di bawah MA200 berarti pemulihan, belum tren naik jangka panjang.
 
-Angkanya ditulis `screener.py --output-pasar hasil/pasar.json` di langkah pertama run malam. Kalau request IHSG gagal, screening tetap jalan dan berkas lamanya dibiarkan; dashboard membandingkan tanggalnya dengan waktu run dan menandai bilahnya "belum diperbarui" bila tertinggal lebih dari 4 hari.
+Angkanya ditulis `screener.py --output-pasar hasil/pasar.json` di langkah pertama run malam. Bar terakhir `^JKSE` dari Yahoo sering datang dengan penutupan kosong sampai berjam-jam sesudah bursa tutup, sehingga IHSG dulu tertinggal sehari dari data saham (6 dari 21 run sejak 27 Nov 2026). Sekarang penutupan itu diisi dari metadata chart Yahoo (`regularMarketPrice`) — hanya bila waktunya sudah lewat 15:49 WIB pada hari kerja dan sesinya sudah final, dan tidak pernah menimpa penutupan yang sudah ada (`isi_close_terakhir` di `screener.py`; perlakuan yang sama berlaku untuk tiap emiten). Kalau request IHSG gagal, screening tetap jalan dan berkas lamanya dibiarkan; dashboard membandingkan tanggalnya dengan waktu run dan menandai bilahnya "belum diperbarui" bila tertinggal lebih dari 4 hari.
 
 Uji ulang itu punya batas yang perlu diingat: universe-nya daftar emiten **hari ini**, jadi emiten yang dulu kecil lalu naik kencang ikut terhitung (bias survivorship) — angka absolutnya terlalu bagus, perbandingan antar-aturannya lebih bisa dipegang. Aturan ini juga baru diuji di satu siklus pasar. Halaman winrate punya filter "Dipilih saat IHSG > / < MA50" untuk memeriksanya terus dengan pick yang benar-benar terjadi.
 
@@ -698,6 +698,20 @@ Ambangnya `JAM_DATA_FINAL` = 16:15 WIB, diberi jeda 25 menit dari penutupan kare
 
 Dulu ada satu sisa ketidakkonsistenan di sini: `PER` dan `PBV` datang jadi dari Yahoo yang menghitungnya dari harga berjalan, sementara semua kolom lain sudah dipotong ke penutupan. Sejak kedua rasio itu dihitung sendiri dari EPS dan nilai buku di cache fundamental (lihat [Cache Fundamental](#cache-fundamental)), satu-satunya variabel harian tinggal harga — jadi seluruh tabel kini mengacu ke titik waktu yang sama tanpa kecuali.
 
+### Tanggal data dan run yang dilewati
+
+Tiap baris `hasil/semua.csv` membawa kolom `TglHarga`: tanggal bar harga terakhir yang dipakai emiten itu. `scripts/status_data.py` meringkasnya ke `hasil/meta.json`:
+
+| Kunci | Arti |
+|---|---|
+| `diperbarui` | Waktu run (UTC) — dipakai uji winrate untuk menentukan sesi beli |
+| `tanggalData` | Tanggal penutupan yang dipakai mayoritas emiten (modus `TglHarga`) |
+| `emiten` / `emitenTertinggal` | Jumlah emiten, dan yang bar terakhirnya lebih lama dari `tanggalData` |
+
+Header dashboard kini menyebut tanggal itu ("Data penutupan 29 Desember 2026 · diperbarui …") beserta jumlah emiten yang tertinggal, dan titiknya berubah kuning bila datanya lebih dari 4 hari kalender lalu atau lebih dari 10% emiten tertinggal.
+
+Run yang menarik data tapi tanggalnya tidak lebih baru — atau tidak lebih lengkap — daripada yang terakhir di-commit **tidak meng-commit apa pun**: daftar turunan, uji winrate, dan commit dilewati, supaya pick lama tidak tercatat ulang sebagai pick baru (run 4, 16, 21, dan 28 Des 2026 dulu melakukan itu). Untuk memproses ulang data yang sama dengan sengaja (mis. sesudah mengubah filter), pakai **Run workflow** dengan centang *paksa*.
+
 ## Daftar Ticker
 
 Screening tidak terbatas LQ45. Secara default `screener.py` membaca **semua** file di bawah ini sekaligus:
@@ -735,7 +749,9 @@ Duplikat antar-daftar otomatis digabung: saham yang ada di dua daftar hanya diam
 
 ## Otomasi Screening Malam (GitHub Actions)
 
-Workflow [`.github/workflows/screening-malam.yml`](.github/workflows/screening-malam.yml) menjalankan screening otomatis **setiap hari bursa (Senin–Jumat) pukul ±18:17 WIB** — beberapa jam setelah IDX tutup (15:50 WIB), pas untuk pola swing trade: data penutupan dikumpulkan malam ini, keputusan dieksekusi besok pagi.
+Workflow [`.github/workflows/screening-malam.yml`](.github/workflows/screening-malam.yml) menjalankan screening otomatis **setiap hari bursa (Senin–Jumat)**, dijadwalkan empat kali: 16:45, 18:17, 20:17, dan 22:17 WIB — pas untuk pola swing trade: data penutupan dikumpulkan malam ini, keputusan dieksekusi besok pagi.
+
+Empat jadwal karena cron GitHub bukan jam yang tepat: dengan satu jadwal 18:17 WIB, run Desember 2026 baru jalan antara 23:46 dan 05:23 WIB, dan beberapa kali baru keesokan harinya saat bursa sudah buka. Job `cek` di awal workflow (`scripts/status_data.py perlu`, tanpa pip install) menghentikan run terjadwal dalam hitungan detik bila penutupan sesi terakhir sudah diproses, jadi biasanya hanya satu run per malam yang benar-benar bekerja. Di hari libur bursa yang jatuh pada hari kerja, keempat run tetap menarik data lalu berhenti tanpa commit karena datanya tidak berubah — kalender libur BEI tidak dibaca. Push dan run manual selalu jalan.
 
 Setiap malam workflow:
 

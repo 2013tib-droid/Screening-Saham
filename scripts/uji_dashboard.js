@@ -54,7 +54,11 @@ function elemen(id) {
     set textContent(v) { simpan[id + ":teks"] = v; },
     get textContent() { return simpan[id + ":teks"] || ""; },
     set hidden(v) {}, set value(v) {}, get value() { return ""; },
-    classList: { add() {}, remove() {} },
+    classList: {
+      add() { simpan[id + ":kelas"] = true; },
+      remove() { simpan[id + ":kelas"] = false; },
+      toggle(_k, nyala) { simpan[id + ":kelas"] = Boolean(nyala); },
+    },
     dataset: {},
     addEventListener() {},
     appendChild() {},
@@ -88,7 +92,8 @@ vm.runInContext(
        "\nglobalThis.__state = state;" +
        "\nglobalThis.__render = render;" +
        "\nglobalThis.__kolomSet = kolomSet;" +
-       "\nglobalThis.__htmlRincian = htmlRincian;",
+       "\nglobalThis.__htmlRincian = htmlRincian;" +
+       "\nglobalThis.__tampilkanPembaruan = tampilkanPembaruan;",
   konteks);
 const KOLOM = konteks.__KOLOM;
 const kolomSet = konteks.__kolomSet;
@@ -267,6 +272,31 @@ function ujiRincian() {
   periksa("bagian broker muncul untuk setiap baris swing_broker.csv", broker === nBroker, `${broker} dari ${nBroker}`);
 }
 
+// Header tanggal data: meta.json baru (tanggalData, emitenTertinggal) harus
+// menyebut tanggal penutupannya, dan meta.json lama tetap terbaca.
+function ujiPembaruan() {
+  console.log("\n=== header tanggal data ===");
+  const asli = simpan["pembaruan:teks"];
+  const jalankan = meta => { konteks.__tampilkanPembaruan(meta); return simpan["pembaruan:teks"] || ""; };
+  const sekarang = new Date();
+  const hariIni = sekarang.toISOString().slice(0, 10);
+  let t = jalankan({ diperbarui: sekarang.toISOString(), tanggalData: hariIni,
+                     emiten: 400, emitenTertinggal: 3 });
+  periksa("tanggal penutupan disebut", /^Data penutupan \d+ \S+ \d{4} · diperbarui /.test(t), t);
+  periksa("emiten tertinggal disebut", t.includes("3 emiten masih memakai data lebih lama"), t);
+  periksa("data segar tidak ditandai basi", simpan["titik-data:kelas"] === false);
+  t = jalankan({ diperbarui: sekarang.toISOString(), tanggalData: "2026-01-02",
+                 emiten: 400, emitenTertinggal: 0 });
+  periksa("data lebih dari 4 hari ditandai basi", simpan["titik-data:kelas"] === true, t);
+  jalankan({ diperbarui: sekarang.toISOString(), tanggalData: hariIni,
+             emiten: 400, emitenTertinggal: 60 });
+  periksa("lebih dari 10% tertinggal ditandai basi", simpan["titik-data:kelas"] === true);
+  t = jalankan({ diperbarui: sekarang.toISOString() });
+  periksa("meta.json lama (tanpa tanggalData) tetap terbaca",
+          t.startsWith("Data penutupan terakhir · diperbarui "), t);
+  simpan["pembaruan:teks"] = asli;
+}
+
 console.log(`Menguji ${path.relative(REPO, BERKAS)} terhadap CSV di hasil/`);
 console.log(`Kolom yang dideklarasikan (${KOLOM.length}): ` +
             KOLOM.map(k => k.k).join(", "));
@@ -281,6 +311,7 @@ setTimeout(() => {
   periksa("waktu pembaruan terbaca",
           Boolean(simpan["pembaruan:teks"]), simpan["pembaruan:teks"] || "");
 
+  ujiPembaruan();
   tiles.forEach(ujiTab);
   ujiPagination();
   ujiRincian();

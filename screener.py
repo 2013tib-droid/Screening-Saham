@@ -41,6 +41,12 @@ KOLOM_EKSTRA = [
     # Net beli asing dari stock.arjum.com (lihat arjum.py), miliar rupiah.
     # Kosong bila ARJUM_API_KEY tidak diset — sumber utamanya tetap Yahoo.
     "NetAsing1H(M)", "NetAsing5H(M)", "NetAsing20H(M)", "TglAsing",
+    # Tanggal bar harga terakhir yang benar-benar dipakai untuk emiten ini.
+    # Dipakai scripts/status_data.py untuk menentukan "data per penutupan
+    # kapan" dan berapa emiten yang masih tertinggal (Yahoo belum memperbarui
+    # bar-nya), supaya run yang cuma mengulang angka kemarin tidak dicatat
+    # sebagai hasil baru.
+    "TglHarga",
     # Bahan Trend Template dan RS (lihat metrik_tren). Disimpan supaya TT bisa
     # dihitung ulang dari CSV lewat --dari-csv, sama seperti Status.
     "MA150", "MA200Lalu", "Tinggi52", "Rendah52",
@@ -129,6 +135,86 @@ def bar_terakhir_belum_final(hist: pd.DataFrame) -> bool:
     sekarang = datetime.now(WIB)
     return (hist.index[-1].date() == sekarang.date()
             and sekarang.time() < JAM_DATA_FINAL)
+
+
+# Penutupan sesi 2 IDX. Harga dari metadata Yahoo baru dipercaya sebagai
+# penutupan kalau waktunya sudah lewat jam ini (lihat isi_close_terakhir).
+JAM_TUTUP_BURSA = time(15, 49)
+
+
+def isi_close_terakhir(hist: pd.DataFrame, meta: dict | None) -> pd.DataFrame:
+    """Lengkapi bar penutupan terakhir dari metadata chart Yahoo bila kosong.
+
+    Untuk ^JKSE, Yahoo sering mengirim bar hari terakhir dengan Close NaN dan
+    Volume 0 sampai berjam-jam sesudah bursa tutup (terlihat 17 Nov 2026
+    05:09 WIB untuk bar 16 Nov), atau belum mengirim bar itu sama sekali.
+    Akibatnya pasar.json tertinggal sehari dari data saham: pada run 30 Des
+    2026 01:49 WIB harga saham sudah per 29 Des, tapi IHSG/MA50 masih per
+    28 Des — dan itu terjadi di 6 dari 21 run sejak 27 Nov.
+
+    Metadata chart (`regularMarketPrice`, `regularMarketTime`) biasanya sudah
+    berisi penutupan hari itu. Nilainya hanya dipakai bila:
+      - waktunya pada hari kerja dan sudah lewat JAM_TUTUP_BURSA, dan
+      - sesi itu sudah final (sekarang lewat JAM_DATA_FINAL pada tanggal itu),
+    lalu mengisi bar bertanggal sama yang Close-nya kosong, atau menambah bar
+    baru bila tanggal itu belum ada. Bar yang Close-nya sudah terisi tidak
+    pernah ditimpa. Volume, High, dan Low ikut diisi dari metadata bila
+    tersedia; kalau tidak, dibiarkan apa adanya — penyaring berbasis volume
+    (bar_ihsg_bersih, breadth) tetap membuang bar itu seperti sebelumnya.
+    """
+    if hist is None or hist.empty or not meta or "Close" not in hist:
+        return hist
+    harga, waktu = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if harga is None or waktu is None:
+        return hist
+    try:
+        harga = float(harga)
+        t = datetime.fromtimestamp(int(waktu), WIB)
+    except (TypeError, ValueError, OSError, OverflowError):
+        return hist
+    if not harga > 0 or t.weekday() >= 5 or t.time() < JAM_TUTUP_BURSA:
+        return hist
+    sekarang = datetime.now(WIB)
+    if datetime.combine(t.date(), JAM_DATA_FINAL, WIB) > sekarang:
+        return hist
+
+    terakhir = hist.index[-1]
+    tgl_akhir = terakhir.date()
+    if t.date() < tgl_akhir:
+        return hist
+    if t.date() == tgl_akhir:
+        if pd.notna(hist["Close"].iloc[-1]):
+            return hist
+        kunci = terakhir
+    else:
+        kunci = pd.Timestamp(t.date())
+        if getattr(hist.index, "tz", None) is not None:
+            kunci = kunci.tz_localize(hist.index.tz)
+        baris = pd.DataFrame({k: [float("nan")] for k in hist.columns}, index=[kunci])
+        hist = pd.concat([hist, baris])
+
+    hist = hist.copy()
+    hist.loc[kunci, "Close"] = harga
+    isian = {
+        "Volume": meta.get("regularMarketVolume"),
+        "High": meta.get("regularMarketDayHigh"),
+        "Low": meta.get("regularMarketDayLow"),
+    }
+    for kolom, nilai in isian.items():
+        if kolom in hist and nilai is not None:
+            lama = pd.to_numeric(pd.Series([hist.loc[kunci, kolom]]), errors="coerce").iloc[0]
+            if pd.isna(lama) or (kolom == "Volume" and lama <= 0):
+                hist.loc[kunci, kolom] = float(nilai)
+    return hist
+
+
+def metadata_yahoo(saham) -> dict | None:
+    """Metadata chart dari request history() terakhir, tanpa request tambahan."""
+    try:
+        meta = saham.history_metadata
+    except Exception:
+        return None
+    return meta if isinstance(meta, dict) else None
 
 
 def hitung_status(r) -> str:
@@ -606,6 +692,8 @@ def ambil_histori(tickers: list[str], grup: dict[str, str] | None = None,
                           "dipakai data penutupan terakhir.", file=sys.stderr)
                     sudah_diberitahu = True
                 hist = hist.iloc[:-1]
+            else:
+                hist = isi_close_terakhir(hist, metadata_yahoo(saham))
 
             close = hist["Close"] if not hist.empty else pd.Series(dtype=float)
             vol = hist["Volume"] if not hist.empty else pd.Series(dtype=float)
@@ -643,6 +731,7 @@ def ambil_histori(tickers: list[str], grup: dict[str, str] | None = None,
                 "RSI14": hitung_rsi(close),
                 "MA50": round(close.tail(50).mean()) if len(close) >= 50 else None,
                 "MA200": round(close.tail(200).mean()) if len(close) >= 200 else None,
+                "TglHarga": close.index[-1].date().isoformat() if len(close) else None,
                 **metrik_tren(close),
             })
         except Exception as e:
@@ -1083,11 +1172,16 @@ def tulis_kondisi_pasar(path: str) -> None:
     import yfinance as yf
 
     try:
-        hist = yf.Ticker(KODE_IHSG).history(period="2y")
+        ihsg = yf.Ticker(KODE_IHSG)
+        hist = ihsg.history(period="2y")
         # Alasan yang sama dengan ambil_histori: selama sesi berjalan, bar
         # hari ini bukan penutupan.
         if bar_terakhir_belum_final(hist):
             hist = hist.iloc[:-1]
+        else:
+            # Bar terakhir ^JKSE sering datang dengan Close kosong — tanpa
+            # ini IHSG/MA50 tertinggal sehari dari data saham.
+            hist = isi_close_terakhir(hist, metadata_yahoo(ihsg))
         kondisi = kondisi_pasar(hist["Close"]) if not hist.empty else None
         if kondisi is not None:
             # DD/FTD gagal tidak boleh menghanguskan MA50 yang sudah jadi.
