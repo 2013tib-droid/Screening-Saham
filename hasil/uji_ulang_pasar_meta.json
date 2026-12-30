@@ -1,10 +1,10 @@
 {
-  "diperbarui": "2026-11-18T14:14:17Z",
+  "diperbarui": "2026-12-30T06:36:44Z",
   "mulai": "2024-04-01",
   "sampai": null,
   "sinyalPertama": "2024-04-01",
-  "sinyalTerakhir": "2026-11-18",
-  "hariBursa": 625,
+  "sinyalTerakhir": "2026-12-29",
+  "hariBursa": 653,
   "universe": 402,
   "emitenDenganHarga": 402,
   "modal": 10000000,
@@ -18,15 +18,15 @@
   "breadthMin": 50.0,
   "hariBoleh%": {
     "tanpa": 100.0,
-    "ma50": 49.0,
-    "ftd": 20.8,
-    "ma50+ftd": 11.0,
-    "ftd-bebas": 51.0,
-    "ma50+ftd-bebas": 35.8,
-    "dd5": 60.8,
-    "ma50+dd5": 38.7,
-    "breadth": 53.4,
-    "ma50+breadth": 48.0
+    "ma50": 46.9,
+    "ftd": 22.8,
+    "ma50+ftd": 10.6,
+    "ftd-bebas": 51.8,
+    "ma50+ftd-bebas": 34.3,
+    "dd5": 60.6,
+    "ma50+dd5": 37.1,
+    "breadth": 51.5,
+    "ma50+breadth": 45.9
   },
   "keadaan": {
     "jumlahFTD": 6,
@@ -38,8 +38,8 @@
       "2026-06-12",
       "2026-11-12"
     ],
-    "jumlahDD": 117,
-    "hariNaik%": 20.8,
+    "jumlahDD": 124,
+    "hariNaik%": 22.8,
     "jumlahFTDBebas": 11,
     "tanggalFTDBebas": [
       "2024-05-15",
@@ -54,23 +54,23 @@
       "2026-06-12",
       "2026-11-12"
     ],
-    "hariNaikBebas%": 51.0,
-    "hariDD5%": 39.2,
-    "hariMA50%": 49.0,
-    "hariBreadth%": 53.4
+    "hariNaikBebas%": 51.8,
+    "hariDD5%": 39.4,
+    "hariMA50%": 46.9,
+    "hariBreadth%": 51.5
   },
   "ihsg": {
-    "Total%": -28.0,
+    "Total%": -29.75,
     "MaxDD%": -46.31,
     "Puncak": "2026-01-20",
     "Lembah": "2026-11-03"
   },
   "cekBreadth": {
-    "tanggal": 425,
-    "dari": "2025-02-05",
-    "sampai": "2026-11-17",
-    "rataSelisihPoin": 0.04,
-    "maksSelisihPoin": 2.8,
+    "tanggal": 426,
+    "dari": "2025-03-14",
+    "sampai": "2026-12-29",
+    "rataSelisihPoin": 0.05,
+    "maksSelisihPoin": 2.5,
     "sisiSamaTerhadap50%": 100.0
   },
   "biasSurvivorship": "Universe = daftar emiten hari ini; emiten yang delisting, mengecil, atau keluar dari 400 terbesar tidak ada di data."
