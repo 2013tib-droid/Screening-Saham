@@ -1,49 +1,49 @@
 Aturan,Filter,Semester,Posisi,RataLaba%,RataAcak%,Selisih%
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2024-S1,128,-0.87,-0.45,-0.41
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2024-S2,379,0.47,0.53,-0.06
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2025-S1,233,-1.38,1.16,-2.54
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2025-S2,513,6.9,7.54,-0.64
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2026-S1,440,-9.75,-9.0,-0.74
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2026-S2,146,-2.57,-5.47,2.91
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2024-S1,39,-1.85,-3.52,1.68
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2024-S2,291,1.8,1.04,0.76
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2025-S1,134,-0.42,2.43,-2.85
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2025-S2,506,6.96,7.5,-0.55
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2026-S1,116,-10.0,-9.35,-0.65
-"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2026-S2,103,1.64,-2.23,3.87
-TT = 8,Tanpa filter,2024-S1,59,-2.43,0.2,-2.63
-TT = 8,Tanpa filter,2024-S2,220,3.35,0.18,3.17
-TT = 8,Tanpa filter,2025-S1,125,2.74,1.04,1.7
-TT = 8,Tanpa filter,2025-S2,339,14.92,6.59,8.33
-TT = 8,Tanpa filter,2026-S1,203,-12.37,-8.93,-3.44
-TT = 8,Tanpa filter,2026-S2,83,-1.08,-7.32,6.24
-TT = 8,IHSG > MA50,2024-S1,27,-3.64,-1.36,-2.28
-TT = 8,IHSG > MA50,2024-S2,186,3.29,0.61,2.69
-TT = 8,IHSG > MA50,2025-S1,72,6.3,1.72,4.59
-TT = 8,IHSG > MA50,2025-S2,340,14.86,6.57,8.29
-TT = 8,IHSG > MA50,2026-S1,56,-14.74,-9.39,-5.36
-TT = 8,IHSG > MA50,2026-S2,55,3.59,-3.93,7.52
-TT ≥ 7,Tanpa filter,2024-S1,115,-1.81,-0.44,-1.37
-TT ≥ 7,Tanpa filter,2024-S2,312,2.1,0.43,1.67
-TT ≥ 7,Tanpa filter,2025-S1,188,1.51,0.74,0.77
-TT ≥ 7,Tanpa filter,2025-S2,508,11.84,7.03,4.81
-TT ≥ 7,Tanpa filter,2026-S1,317,-9.57,-9.23,-0.34
-TT ≥ 7,Tanpa filter,2026-S2,131,-0.3,-6.57,6.27
-TT ≥ 7,IHSG > MA50,2024-S1,73,-3.73,-2.18,-1.56
-TT ≥ 7,IHSG > MA50,2024-S2,263,2.41,0.62,1.79
-TT ≥ 7,IHSG > MA50,2025-S1,118,4.29,1.44,2.85
-TT ≥ 7,IHSG > MA50,2025-S2,513,11.4,6.98,4.43
-TT ≥ 7,IHSG > MA50,2026-S1,88,-9.0,-9.76,0.76
-TT ≥ 7,IHSG > MA50,2026-S2,86,4.71,-2.78,7.49
-RS ≥ 80 saja,Tanpa filter,2024-S1,137,0.09,-0.23,0.32
-RS ≥ 80 saja,Tanpa filter,2024-S2,255,2.91,0.58,2.33
-RS ≥ 80 saja,Tanpa filter,2025-S1,193,4.07,1.36,2.71
-RS ≥ 80 saja,Tanpa filter,2025-S2,338,17.39,7.46,9.93
-RS ≥ 80 saja,Tanpa filter,2026-S1,308,-9.55,-7.41,-2.15
-RS ≥ 80 saja,Tanpa filter,2026-S2,178,-2.14,-4.99,2.84
-RS ≥ 80 saja,IHSG > MA50,2024-S1,79,-3.17,-2.45,-0.73
-RS ≥ 80 saja,IHSG > MA50,2024-S2,224,3.76,1.01,2.75
-RS ≥ 80 saja,IHSG > MA50,2025-S1,121,6.47,1.93,4.53
-RS ≥ 80 saja,IHSG > MA50,2025-S2,343,17.11,7.45,9.66
-RS ≥ 80 saja,IHSG > MA50,2026-S1,56,-16.44,-9.4,-7.05
-RS ≥ 80 saja,IHSG > MA50,2026-S2,124,5.69,-1.4,7.08
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2024-S1,131,-0.02,-0.22,0.2
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2024-S2,390,0.31,0.39,-0.08
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2025-S1,230,-1.15,1.18,-2.33
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2025-S2,505,6.56,7.11,-0.56
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2026-S1,427,-9.52,-8.71,-0.81
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",Tanpa filter,2026-S2,178,-3.85,-5.33,1.48
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2024-S1,38,-1.61,-3.47,1.86
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2024-S2,299,1.8,0.98,0.82
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2025-S1,131,-0.26,2.27,-2.53
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2025-S2,499,6.53,7.04,-0.51
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2026-S1,115,-9.54,-9.1,-0.44
+"Swing lama (RSI ≤ 65, > MA200, VolSpike ≥ 1,2)",IHSG > MA50,2026-S2,99,1.36,-2.38,3.75
+TT = 8,Tanpa filter,2024-S1,63,-2.27,0.38,-2.65
+TT = 8,Tanpa filter,2024-S2,226,3.16,0.0,3.16
+TT = 8,Tanpa filter,2025-S1,124,3.18,0.92,2.26
+TT = 8,Tanpa filter,2025-S2,332,13.88,6.17,7.71
+TT = 8,Tanpa filter,2026-S1,200,-12.2,-9.07,-3.13
+TT = 8,Tanpa filter,2026-S2,101,-1.88,-6.47,4.59
+TT = 8,IHSG > MA50,2024-S1,30,-3.94,-1.4,-2.54
+TT = 8,IHSG > MA50,2024-S2,192,3.12,0.41,2.71
+TT = 8,IHSG > MA50,2025-S1,72,6.95,1.64,5.32
+TT = 8,IHSG > MA50,2025-S2,333,13.83,6.13,7.7
+TT = 8,IHSG > MA50,2026-S1,54,-13.57,-9.23,-4.34
+TT = 8,IHSG > MA50,2026-S2,52,3.79,-4.09,7.88
+TT ≥ 7,Tanpa filter,2024-S1,121,-1.15,-0.26,-0.89
+TT ≥ 7,Tanpa filter,2024-S2,321,1.92,0.24,1.68
+TT ≥ 7,Tanpa filter,2025-S1,186,1.88,0.77,1.11
+TT ≥ 7,Tanpa filter,2025-S2,501,11.02,6.54,4.48
+TT ≥ 7,Tanpa filter,2026-S1,312,-9.37,-9.24,-0.12
+TT ≥ 7,Tanpa filter,2026-S2,162,-1.58,-5.84,4.26
+TT ≥ 7,IHSG > MA50,2024-S1,76,-3.42,-2.09,-1.33
+TT ≥ 7,IHSG > MA50,2024-S2,271,2.37,0.5,1.87
+TT ≥ 7,IHSG > MA50,2025-S1,117,4.62,1.4,3.22
+TT ≥ 7,IHSG > MA50,2025-S2,506,10.58,6.5,4.08
+TT ≥ 7,IHSG > MA50,2026-S1,86,-8.53,-9.59,1.06
+TT ≥ 7,IHSG > MA50,2026-S2,81,5.04,-2.66,7.7
+RS ≥ 80 saja,Tanpa filter,2024-S1,140,0.71,-0.06,0.78
+RS ≥ 80 saja,Tanpa filter,2024-S2,263,2.68,0.38,2.3
+RS ≥ 80 saja,Tanpa filter,2025-S1,191,3.8,1.27,2.53
+RS ≥ 80 saja,Tanpa filter,2025-S2,337,15.99,6.88,9.11
+RS ≥ 80 saja,Tanpa filter,2026-S1,301,-9.09,-7.22,-1.87
+RS ≥ 80 saja,Tanpa filter,2026-S2,225,-2.85,-4.84,1.99
+RS ≥ 80 saja,IHSG > MA50,2024-S1,81,-2.77,-2.35,-0.42
+RS ≥ 80 saja,IHSG > MA50,2024-S2,232,3.5,0.9,2.6
+RS ≥ 80 saja,IHSG > MA50,2025-S1,119,6.38,1.79,4.6
+RS ≥ 80 saja,IHSG > MA50,2025-S2,340,15.79,6.92,8.87
+RS ≥ 80 saja,IHSG > MA50,2026-S1,54,-15.72,-9.06,-6.66
+RS ≥ 80 saja,IHSG > MA50,2026-S2,119,5.07,-1.31,6.38
