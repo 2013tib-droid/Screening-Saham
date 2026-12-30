@@ -132,7 +132,12 @@ for kode in ["N03", "T02", "A05", "IPO1", "SUSP"]:
         # Rumus Vol20/Nilai/VolSpike disalin dari ambil_histori().
         vol20 = v.tail(20).mean() if len(v) >= 20 else None
         nilai20 = (c * v).tail(20).mean() if vol20 else None
-        periksa(f"{label} VolSpike", r["VolSpike"], round(v.iloc[-1] / vol20, 2) if vol20 else None)
+        # VolSpike: pembaginya rata-rata 20 hari SEBELUM hari ini (sejak 30 Des 2026).
+        vol20_lalu = v.iloc[-21:-1].mean() if len(v) >= 21 else None
+        if vol20_lalu is not None and not vol20_lalu > 0:
+            vol20_lalu = None
+        periksa(f"{label} VolSpike", r["VolSpike"],
+                round(v.iloc[-1] / vol20_lalu, 2) if vol20 and vol20_lalu else None)
         periksa(f"{label} Nilai", r["Nilai"], round(nilai20 / 1e9, 1) if nilai20 else None)
 
 

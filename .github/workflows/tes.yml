@@ -1,0 +1,52 @@
+name: Tes Offline
+
+# Tes offline jalan di setiap push dan pull request, di branch mana pun.
+# Sebelumnya kelima tes di scripts/ hanya dijalankan kalau seseorang ingat
+# memanggilnya (atau lewat workflow Uji Ulang Filter Pasar yang manual), jadi
+# perubahan yang merusak hitungan baru ketahuan dari angka aneh di dashboard.
+#
+# Semua tes memakai data buatan atau berkas di hasil/ — tidak ada request ke
+# Yahoo, stock.arjum.com, atau IDX, jadi hasilnya tidak berubah dari hari ke
+# hari dan tidak butuh secret. Total ±25 detik.
+#
+# Screening Malam juga menjalankan tes Python yang sama sebelum menarik data
+# (lihat langkah "Tes offline" di screening-malam.yml), supaya kode yang rusak
+# tidak sempat menulis hasil.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependensi
+        run: pip install -r requirements.txt
+
+      - name: Tes Python (data buatan)
+        run: |
+          python scripts/uji_status_data.py
+          python scripts/uji_pasar.py
+          python scripts/uji_tren.py
+          python scripts/uji_winrate.py
+          python scripts/uji_ulang_tren.py
+
+      # Node sudah terpasang di runner ubuntu-latest.
+      # Menjalankan JavaScript dashboard yang sebenarnya terhadap CSV di
+      # hasil/. Sengaja tidak ikut di Screening Malam: tes ini membaca data
+      # malam sebelumnya, dan bentuk data yang aneh tidak boleh menahan run
+      # yang justru akan memperbaikinya.
+      - name: Tes dashboard
+        run: node scripts/uji_dashboard.js

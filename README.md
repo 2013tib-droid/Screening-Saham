@@ -107,7 +107,7 @@ Hasil ditampilkan di terminal dan disimpan ke `hasil_screening.csv`.
 | `--min-dividen N` | Dividend yield minimal (%) |
 | `--min-mcap N` | Market cap minimal (triliun Rp) |
 | `--min-nilai N` | Nilai transaksi rata-rata 20 hari minimal (miliar Rp) — filter likuiditas |
-| `--min-volspike N` | Volume terakhir minimal N× rata-rata 20 hari (mis. 1.5 = ada lonjakan minat) |
+| `--min-volspike N` | Volume terakhir minimal N× rata-rata 20 hari **sebelumnya** (mis. 1.5 = ada lonjakan minat). Sejak 30 Des 2026 rata-ratanya tidak lagi memuat hari ini, dan bar "libur" Yahoo (volume 0) dibuang sebelum semua indikator dihitung |
 | `--max-rsi N` / `--min-rsi N` | Batas RSI-14 (≤30 oversold, ≥70 overbought) |
 | `--di-atas-ma50` / `--di-atas-ma200` | Harga di atas moving average 50/200 hari |
 | `--min-rs N` | Relative Strength minimal (1–99), lihat [Trend Template & RS](#trend-template--relative-strength-rs) |
@@ -806,7 +806,8 @@ Fitur dashboard:
 - Tab: **Swing**, **Value**, **Tumbuh**, **Tren** (Trend Template 8/8), **Semua** (tabel lengkap seluruh saham yang dipantau), **SMC**, dan **Broker**, plus ringkasan jumlah saham yang lolos tiap filter.
 - Tab **SMC** menampilkan rencana entri kandidat swing: tren D1 dan tren sesi, zona premium/discount, dasar zona (order block atau FVG), batas entri, stop, target, risk/reward, dan [ukuran posisi](#ukuran-posisi-beli-berapa-lot) (lot, nilai, porsi modal, risiko rupiah). Kolom **Sinyal** berwarna dan diurut menurut kesiapan (SIAP → HINDARI), bukan abjad. Angka pada kartunya menghitung yang punya rencana utuh, bukan jumlah baris.
 - Kolom **Grup** dan dropdown **filter grup** — bisa lihat khusus saham grup Prajogo, Bakrie, Salim, Hapsoro, atau LQ45 saja.
-- Kolom **Status** berwarna (BUY / BOW / HOLD / WSE / JUAL / TIPIS) plus dropdown filter status; klik judul kolomnya untuk mengurutkan dari paling positif ke paling negatif.
+- Kolom **Keputusan** di tab Swing: satu jawaban untuk "boleh buka posisi baru atau tidak". IHSG di bawah MA50 → **TAHAN** apa pun lainnya; di atas MA50 mengikuti sinyal SMC (SIAP / PANTAU / TUNGGU / HINDARI); **CEK** bila kondisi pasar basi atau rencana SMC belum ada. Dihitung di peramban dari `pasar.json` dan `swing_smc.csv`, jadi Status BUY tidak lagi tampil sendirian seolah ajakan beli saat aturan pasar menahan posisi baru.
+- Kolom **Status** berwarna (BUY / BOW / HOLD / WSE / JUAL / TIPIS) plus dropdown filter status; klik judul kolomnya untuk mengurutkan dari paling positif ke paling negatif. Status hanya membaca teknikal, bukan keputusan.
 - Kolom **Skor** berwarna (hijau ≥ 70, kuning 40–69, merah < 40) — kesimpulan fundamental 1–100; klik judulnya untuk mengurutkan dari fundamental terkuat.
 - Klik judul kolom untuk mengurutkan (misalnya urutkan per RSI atau dividen), kotak pencarian untuk mencari ticker/nama.
 - Bilah **kondisi pasar** di bawah judul: IHSG di atas / di bawah MA50, sejak kapan, dan MA200 sebagai konteks — lihat [Kondisi Pasar](#kondisi-pasar-ihsg-vs-ma50) — plus satu baris [breadth](#breadth-pasar): persentase saham likuid di atas MA50/MA200 dan jumlah tertinggi/terendah 52 minggu baru, dan satu baris [distribution day & follow-through day](#distribution-day--follow-through-day).
@@ -876,6 +877,10 @@ Workflow **Uji Akses IDX** (`.github/workflows/uji-idx.yml`) melakukan itu: tab 
 - **DIBLOKIR** — Cloudflare menolak; integrasi langsung tidak layak, perlu sumber alternatif.
 
 Skripnya (`scripts/uji_idx.py`) hanya memakai stdlib, jadi bisa dijalankan lokal juga: `python scripts/uji_idx.py`.
+
+## Tes Offline
+
+Workflow **Tes Offline** (`.github/workflows/tes.yml`) menjalankan seluruh tes di `scripts/` pada setiap push dan pull request, di branch mana pun: `uji_status_data.py`, `uji_pasar.py`, `uji_tren.py`, `uji_winrate.py`, `uji_ulang_tren.py`, dan `node scripts/uji_dashboard.js`. Semuanya memakai data buatan atau berkas di `hasil/`, tanpa jaringan dan tanpa secret, sekitar 25 detik. Screening Malam menjalankan tes Python yang sama sebelum menarik data, jadi kode yang rusak berhenti di situ dan hasil kemarin tetap utuh.
 
 ## Disclaimer
 

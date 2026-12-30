@@ -152,7 +152,11 @@ def indikator(bar: pd.DataFrame) -> pd.DataFrame:
 
     vol20 = v.rolling(20).mean()
     sah = vol20 > 0
-    out["VolSpike"] = (v / vol20).round(2).where(sah)
+    # VolSpike: volume hari ini dibagi rata-rata 20 hari SEBELUMNYA (shift 1),
+    # sama dengan screener.ambil_histori sejak 30 Des 2026. Rata-rata yang
+    # ikut memuat hari ini meredam lonjakannya sendiri.
+    vol20_lalu = v.shift(1).rolling(20).mean()
+    out["VolSpike"] = (v / vol20_lalu).round(2).where(sah & (vol20_lalu > 0))
     nilai = (c * v).rolling(20).mean() / 1e9
     out["Nilai"] = nilai.round(1).where(sah & (nilai > 0))
 

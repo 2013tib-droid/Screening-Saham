@@ -113,6 +113,10 @@ class TiruanTicker:
         v = np.full(n, 1e6)
         if kode == "ABCD.JK":
             c[-1], v[-1] = np.nan, 0
+        if kode == "MNOP.JK":      # bar "libur" Yahoo: harga datar, volume 0
+            c[-1], v[-1] = c[-2], 0
+        if kode == "QRST.JK":      # lonjakan volume 3x di hari terakhir
+            v[-1] = 3e6
         self._h = pd.DataFrame({"Open": c, "High": c, "Low": c, "Close": c, "Volume": v},
                                index=hari[:n].tz_localize(WIB))
 
@@ -128,7 +132,7 @@ class TiruanTicker:
 
 
 sys.modules["yfinance"] = types.SimpleNamespace(Ticker=TiruanTicker)
-df = screener.ambil_histori(["ABCD.JK", "EFGH.JK", "IJKL.JK"])
+df = screener.ambil_histori(["ABCD.JK", "EFGH.JK", "IJKL.JK", "MNOP.JK", "QRST.JK"])
 tgl = dict(zip(df["Ticker"], df["TglHarga"]))
 periksa("ABCD per 29 Des sesudah Close diisi", tgl.get("ABCD"), "2026-12-29")
 periksa("ABCD harga dari metadata", int(df.set_index("Ticker").loc["ABCD", "Harga"]), 1210)
@@ -136,6 +140,13 @@ periksa("ABCD VolSpike dari volume metadata", float(df.set_index("Ticker").loc["
 periksa("EFGH tetap per 28 Des", tgl.get("EFGH"), "2026-12-28")
 periksa("IJKL per 29 Des", tgl.get("IJKL"), "2026-12-29")
 periksa("TglHarga ikut kolom CSV", "TglHarga" in screener.KOLOM_EKSTRA, True)
+periksa("bar volume 0 dibuang: MNOP per 28 Des", tgl.get("MNOP"), "2026-12-28")
+periksa("... VolSpike MNOP dari bar transaksi terakhir, bukan 0",
+        float(df.set_index("Ticker").loc["MNOP", "VolSpike"]), 1.0)
+periksa("VolSpike = hari ini / rata-rata 20 hari sebelumnya (3x -> 3,0, bukan 2,73)",
+        float(df.set_index("Ticker").loc["QRST", "VolSpike"]), 3.0)
+periksa("Vol20 tetap memuat hari ini (likuiditas)",
+        float(df.set_index("Ticker").loc["QRST", "Vol20(jt)"]), 1.1)
 
 print("\n=== status_data: sesi final terakhir ===")
 f = lambda s: sd.sesi_final_terakhir(datetime.fromisoformat(s).replace(tzinfo=WIB)).isoformat()  # noqa: E731
