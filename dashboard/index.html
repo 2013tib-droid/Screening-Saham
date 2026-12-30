@@ -415,6 +415,10 @@
   .status.s-pantau  { background: var(--info-bg); color: var(--info-fg); }
   .status.s-tunggu  { background: var(--warn-bg); color: var(--warn-fg); }
   .status.s-hindari { background: var(--neg-bg);  color: var(--neg-fg); }
+  /* Kolom Keputusan (tab Swing): TAHAN = aturan pasar menahan posisi baru,
+     CEK = kondisi pasar atau rencana SMC belum diketahui. */
+  .status.s-tahan   { background: var(--warn-bg); color: var(--warn-fg); }
+  .status.s-cek     { background: var(--border-soft); color: var(--text-secondary); }
   .status.s-kurang  { background: var(--chip-bg); color: var(--text-muted); }
   /* Tab Broker: arah aliran dana top-3 broker. Hijau/merah di sini memang
      penilaian — akumulasi mendukung swing, distribusi melawannya. */
@@ -772,6 +776,15 @@
       <strong>Tanda hubung</strong> berarti daftarnya belum dimuat ke aplikasi ini — itu "belum
       diketahui", <em>bukan</em> "bukan syariah". Untuk keputusan yang mengikat, rujuk selalu ke
       daftar resmi OJK, bukan ke tabel ini.</dd>
+      <dt>Keputusan</dt><dd>Hanya di tab Swing: satu jawaban untuk "boleh buka posisi baru atau tidak",
+      disusun dari aturan yang paling menentukan dulu.
+        <ul style="margin:6px 0 0; padding-left:18px">
+          <li><span class="status s-tahan">TAHAN</span> IHSG di bawah MA50 — aturan pasar menahan posisi swing baru, apa pun Status dan sinyal SMC-nya.</li>
+          <li><span class="status s-siap">SIAP</span> / <span class="status s-pantau">PANTAU</span> / <span class="status s-tunggu">TUNGGU</span> / <span class="status s-hindari">HINDARI</span> IHSG di atas MA50; sisanya mengikuti sinyal SMC (lihat tab SMC).</li>
+          <li><span class="status s-cek">CEK</span> kondisi pasar belum diperbarui atau rencana SMC belum ada — periksa manual.</li>
+        </ul>
+      Status, Skor, dan kesimpulan fundamental tetap ditampilkan sebagai bahan, bukan keputusan.
+      </dd>
       <dt>Status</dt><dd>Ringkasan mekanis posisi harga terhadap trennya — <strong>bukan rekomendasi</strong>.
       Dihitung otomatis dari MA50, MA200, RSI, volume, dan likuiditas; tidak tahu apa pun soal
       berita, laporan keuangan, atau aliran dana bandar.
@@ -1110,12 +1123,17 @@ const KOLOM_BROKER = [
 // Tab yang kolomnya sama sekali lain dari tabel fundamental: tidak membawa
 // Grup/Status/Syariah, dan tidak ikut pemotongan kelompok kolom.
 const KOLOM_KHUSUS = { smc: KOLOM_SMC, broker: KOLOM_BROKER };
-function kolomSet(tab) { return KOLOM_KHUSUS[tab] || KOLOM; }
+// Tab Swing: kolom yang sama dengan tabel fundamental, ditambah Keputusan di
+// depan Status. Keputusan bukan kolom CSV — dihitung di peramban dari aturan
+// pasar (pasar.json) dan sinyal SMC (swing_smc.csv), lihat hitungKeputusan.
+const KOLOM_SWING = KOLOM.slice(0, 2).concat(
+  [{ k: "Keputusan", label: "Keputusan", kiri: true }], KOLOM.slice(2));
+function kolomSet(tab) { return KOLOM_KHUSUS[tab] || (tab === "swing" ? KOLOM_SWING : KOLOM); }
 
 // Kelompok kolom: 24 kolom tidak pernah muat sekaligus, jadi selain menggeser
 // mendatar, tabelnya bisa dipotong jadi sekumpulan kolom yang memang dibaca
 // bersamaan. Empat kolom jangkar selalu ikut supaya barisnya tetap dikenali.
-const JANGKAR = ["Ticker", "Nama", "Status", "Skor"];
+const JANGKAR = ["Ticker", "Nama", "Keputusan", "Status", "Skor"];
 const KELOMPOK = {
   ringkas:     ["Sektor", "Syariah", "Flag", "Harga", "PER", "PBV", "ROE%", "Dividen%", "MarketCap(T)"],
   valuasi:     ["Sektor", "Harga", "PER", "PBV", "PERvsSektor", "PBVvsSektor",
@@ -1132,7 +1150,8 @@ function kolomTampil() {
   if (KOLOM_KHUSUS[state.tab]) return KOLOM_KHUSUS[state.tab];
   const daftar = KELOMPOK[state.kelompok];
   const pilih = daftar ? new Set(JANGKAR.concat(daftar)) : null;
-  const kolom = pilih ? KOLOM.filter(k => pilih.has(k.k)) : KOLOM;
+  const semuaKolom = kolomSet(state.tab);
+  const kolom = pilih ? semuaKolom.filter(k => pilih.has(k.k)) : semuaKolom;
   return layarSempit() ? geserLabelKeBelakang(kolom) : kolom;
 }
 
@@ -1210,6 +1229,9 @@ const state = {
   gagal: false,
   // Sekali saja per kunjungan: lihat pilihTab.
   ketSmcDibuka: false,
+  // Diisi tampilkanPasar: { diAtasMA50, basi }. null = pasar.json tidak ada.
+  pasar: null,
+  keputusan: {},
 };
 
 function barisTerlihat() {
@@ -1239,6 +1261,8 @@ function barisTerlihat() {
         ? URUT_STATUS.indexOf(va) - URUT_STATUS.indexOf(vb)
         : kolom === "Sinyal"
         ? URUT_SINYAL.indexOf(va) - URUT_SINYAL.indexOf(vb)
+        : kolom === "Keputusan"
+        ? URUT_KEPUTUSAN.indexOf(va) - URUT_KEPUTUSAN.indexOf(vb)
         : kolom === "Bandar"
         ? URUT_BANDAR.indexOf(va) - URUT_BANDAR.indexOf(vb)
         : numerik ? va - vb : String(va).localeCompare(String(vb));
@@ -1332,6 +1356,11 @@ function render() {
       if (k.k === "Status") {
         const s = r.Status || "-";
         return `<td class="${kelas}"><span class="status s-${s.toLowerCase()}">${s}</span></td>`;
+      }
+      if (k.k === "Keputusan") {
+        const v = r.Keputusan || "CEK";
+        return `<td class="${kelas}"><span class="status s-${v.toLowerCase()}" ` +
+          `title="${esc(ARTI_KEPUTUSAN[v] || "")}">${v}</span></td>`;
       }
       // "DATA KURANG" bespasi, jadi tidak bisa langsung jadi nama kelas.
       if (k.k === "Sinyal") {
@@ -1661,6 +1690,43 @@ document.getElementById("kelompok").addEventListener("change", e => {
 // Urutan status dari paling positif ke paling negatif, bukan alfabetis —
 // dropdown-nya jadi terbaca sebagai skala.
 const URUT_STATUS = ["BUY", "BOW", "HOLD", "WSE", "JUAL", "TIPIS", "-"];
+
+// Satu jawaban untuk "boleh dibuka posisi baru atau tidak" di tab Swing.
+// Sebelumnya tabel yang sama menampilkan Status BUY (teknikal saja) sementara
+// bilah pasar bilang aturan menahan posisi baru, SMC bilang TUNGGU, dan panel
+// fundamental bilang Hold — tiga jawaban untuk satu pertanyaan. Urutannya
+// mengikuti aturan yang lebih menentukan dulu:
+//   1. Aturan pasar (IHSG vs MA50): di bawah MA50 → TAHAN, apa pun lainnya.
+//      Ini satu-satunya aturan yang dalam uji ulang memperbaiki hasil swing.
+//   2. Sinyal SMC (struktur & zona entri): SIAP / PANTAU / TUNGGU / HINDARI.
+//   3. Pasar atau rencana SMC tidak diketahui (berkas basi/hilang) → CEK.
+// Status dan Skor tetap ditampilkan apa adanya sebagai bahan, bukan keputusan.
+const URUT_KEPUTUSAN = ["SIAP", "PANTAU", "TUNGGU", "CEK", "HINDARI", "TAHAN"];
+const ARTI_KEPUTUSAN = {
+  SIAP: "IHSG di atas MA50 dan rencana SMC siap: harga di zona, stop dan target lengkap",
+  PANTAU: "IHSG di atas MA50; rencana SMC hampir siap — lihat tab SMC",
+  TUNGGU: "IHSG di atas MA50; tunggu harga masuk zona entri SMC",
+  HINDARI: "IHSG di atas MA50, tapi struktur harga (SMC) belum layak",
+  TAHAN: "IHSG di bawah MA50 — aturan pasar menahan posisi swing baru",
+  CEK: "Kondisi pasar atau rencana SMC belum tersedia — cek manual",
+};
+function hitungKeputusan(r, pasar, sinyal) {
+  if (!pasar || pasar.basi) return "CEK";
+  if (!pasar.diAtasMA50) return "TAHAN";
+  const s = String(sinyal[r.Ticker] || "").trim().toUpperCase();
+  if (s === "SIAP" || s === "PANTAU" || s === "TUNGGU") return s;
+  if (s === "HINDARI" || s === "DATA KURANG") return "HINDARI";
+  return "CEK";
+}
+function terapkanKeputusan() {
+  const sinyal = {};
+  (state.data.smc || []).forEach(r => { sinyal[r.Ticker] = r.Sinyal; });
+  state.keputusan = {};
+  (state.data.swing || []).forEach(r => {
+    r.Keputusan = hitungKeputusan(r, state.pasar, sinyal);
+    state.keputusan[r.Ticker] = r.Keputusan;
+  });
+}
 // Skala kesiapan, bukan abjad: yang bisa ditindaklanjuti hari ini di atas.
 const URUT_SINYAL = ["SIAP", "PANTAU", "TUNGGU", "HINDARI", "DATA KURANG"];
 const URUT_BANDAR = ["Akumulasi", "Netral", "Distribusi"];
@@ -1730,6 +1796,7 @@ function tampilkanPasar(pasar, meta) {
     basi = selisih > 4;
   }
 
+  state.pasar = { diAtasMA50: Boolean(pasar.diAtasMA50), basi };
   wadah.dataset.keadaan = basi ? "basi" : pasar.diAtasMA50 ? "naik" : "turun";
   document.getElementById("pasar-lampu").textContent = basi ? "?" : pasar.diAtasMA50 ? "▲" : "▼";
   document.getElementById("pasar-judul").textContent = basi
@@ -1826,6 +1893,7 @@ async function muat() {
     state.data.tren = tren ? parseCSV(tren) : [];
     state.data.smc = smc ? parseCSV(smc, KOLOM_SMC) : [];
     state.data.broker = broker ? parseCSV(broker, KOLOM_BROKER) : [];
+    terapkanKeputusan();
 
     isiPilihanGrup();
     isiPilihanStatus();
@@ -1985,7 +2053,15 @@ function htmlKepala(r) {
   const chip = [r.Sektor, r.Grup].filter(Boolean).map(x => `<span class="c">${esc(x)}</span>`);
   const sy = String(r.Syariah || "").trim().toLowerCase();
   if (sy) chip.push(`<span class="c">${sy === "ya" ? "Syariah" : "Non-syariah"}</span>`);
-  if (r.Status) chip.push(`<span class="status s-${esc(String(r.Status).toLowerCase())}">${esc(r.Status)}</span>`);
+  const kep = state.keputusan[r.Ticker];
+  if (kep) {
+    chip.push(`<span class="status s-${kep.toLowerCase()}" title="Keputusan: ${esc(ARTI_KEPUTUSAN[kep] || "")}">` +
+              `${kep}</span>`);
+  }
+  if (r.Status) {
+    chip.push(`<span class="status s-${esc(String(r.Status).toLowerCase())}" ` +
+              `title="Status teknikal saja — keputusan ikut aturan pasar dan SMC">${esc(r.Status)}</span>`);
+  }
   return `<div class="rc-kode" id="rc-judul">${esc(r.Ticker)}</div>` +
     `<div class="rc-nama">${esc(r.Nama || "")}</div>` +
     `<div class="rc-chip"><strong>${angka(num(r.Harga))}</strong>${chip.join("")}</div>`;

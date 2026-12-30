@@ -93,7 +93,8 @@ vm.runInContext(
        "\nglobalThis.__render = render;" +
        "\nglobalThis.__kolomSet = kolomSet;" +
        "\nglobalThis.__htmlRincian = htmlRincian;" +
-       "\nglobalThis.__tampilkanPembaruan = tampilkanPembaruan;",
+       "\nglobalThis.__tampilkanPembaruan = tampilkanPembaruan;" +
+       "\nglobalThis.__hitungKeputusan = hitungKeputusan;",
   konteks);
 const KOLOM = konteks.__KOLOM;
 const kolomSet = konteks.__kolomSet;
@@ -297,6 +298,32 @@ function ujiPembaruan() {
   simpan["pembaruan:teks"] = asli;
 }
 
+// Kolom Keputusan: aturan pasar menang atas apa pun, lalu sinyal SMC, dan
+// "CEK" bila salah satunya tidak diketahui. Juga diperiksa terhadap data
+// nyata: setiap baris swing punya keputusan, dan bila pasar.json bilang IHSG
+// di bawah MA50, semuanya TAHAN.
+function ujiKeputusan() {
+  console.log("\n=== kolom keputusan ===");
+  const f = konteks.__hitungKeputusan;
+  const r = { Ticker: "AAAA" };
+  periksa("IHSG di bawah MA50 -> TAHAN walau SMC SIAP", f(r, { diAtasMA50: false, basi: false }, { AAAA: "SIAP" }) === "TAHAN", f(r, { diAtasMA50: false, basi: false }, { AAAA: "SIAP" }));
+  periksa("IHSG di atas MA50 + SIAP -> SIAP", f(r, { diAtasMA50: true, basi: false }, { AAAA: "SIAP" }) === "SIAP", f(r, { diAtasMA50: true, basi: false }, { AAAA: "SIAP" }));
+  periksa("IHSG di atas MA50 + TUNGGU -> TUNGGU", f(r, { diAtasMA50: true, basi: false }, { AAAA: "TUNGGU" }) === "TUNGGU", f(r, { diAtasMA50: true, basi: false }, { AAAA: "TUNGGU" }));
+  periksa("DATA KURANG -> HINDARI", f(r, { diAtasMA50: true, basi: false }, { AAAA: "DATA KURANG" }) === "HINDARI", f(r, { diAtasMA50: true, basi: false }, { AAAA: "DATA KURANG" }));
+  periksa("tanpa rencana SMC -> CEK", f(r, { diAtasMA50: true, basi: false }, {}) === "CEK", f(r, { diAtasMA50: true, basi: false }, {}));
+  periksa("pasar basi -> CEK", f(r, { diAtasMA50: true, basi: true }, { AAAA: "SIAP" }) === "CEK", f(r, { diAtasMA50: true, basi: true }, { AAAA: "SIAP" }));
+  periksa("pasar.json tidak ada -> CEK", f(r, null, { AAAA: "SIAP" }) === "CEK", f(r, null, { AAAA: "SIAP" }));
+  const swing = konteks.__state.data.swing || [];
+  periksa("setiap baris swing punya keputusan",
+          swing.every(x => typeof x.Keputusan === "string" && x.Keputusan), `${swing.length} baris`);
+  const pasarBerkas = path.join(REPO, "hasil/pasar.json");
+  if (fs.existsSync(pasarBerkas) && !JSON.parse(fs.readFileSync(pasarBerkas, "utf8")).diAtasMA50) {
+    periksa("pasar.json di bawah MA50 -> semua swing TAHAN atau CEK (bila basi)",
+            swing.every(x => x.Keputusan === "TAHAN" || x.Keputusan === "CEK"),
+            [...new Set(swing.map(x => x.Keputusan))].join(", "));
+  }
+}
+
 console.log(`Menguji ${path.relative(REPO, BERKAS)} terhadap CSV di hasil/`);
 console.log(`Kolom yang dideklarasikan (${KOLOM.length}): ` +
             KOLOM.map(k => k.k).join(", "));
@@ -312,6 +339,7 @@ setTimeout(() => {
           Boolean(simpan["pembaruan:teks"]), simpan["pembaruan:teks"] || "");
 
   ujiPembaruan();
+  ujiKeputusan();
   tiles.forEach(ujiTab);
   ujiPagination();
   ujiRincian();

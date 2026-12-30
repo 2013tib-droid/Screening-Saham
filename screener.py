@@ -708,13 +708,28 @@ def ambil_histori(tickers: list[str], grup: dict[str, str] | None = None,
             #
             # Volume ikut disaring dengan indeks yang sama supaya `close * vol`
             # dan `vol.iloc[-1]` tetap menunjuk hari yang sama dengan harganya.
-            layak = close.notna()
+            # Bar ber-volume 0 juga dibuang: itu bar "libur" yang Yahoo
+            # selipkan untuk sebagian emiten (harga datar, volume 0 — 1.741
+            # bar pada Mei-Sep 2026, lihat uji_winrate.py). Dibiarkan, bar itu
+            # ikut menggeser MA, meratakan RSI, dan — kalau jatuh sebagai bar
+            # terakhir — membuat VolSpike 0 sehingga emitennya gugur dari
+            # filter volume. Volume NaN (tidak diketahui) tidak dibuang.
+            # Hari tanpa transaksi pada emiten disuspensi ikut terbuang, jadi
+            # TglHarga-nya menunjuk transaksi terakhir yang sebenarnya.
+            layak = close.notna() & ~(pd.to_numeric(vol, errors="coerce") == 0)
             close = close[layak]
             vol = vol[layak]
             if seri is not None and len(close):
                 seri[tkr.removesuffix(".JK")] = pd.DataFrame({"Close": close, "Volume": vol})
 
             harga = round(close.iloc[-1]) if len(close) else None
+            # Pembagi VolSpike: rata-rata 20 hari SEBELUM hari ini. Rata-rata
+            # yang ikut memuat hari ini meredam lonjakannya sendiri (spike 3×
+            # cuma terbaca ±2,7×). Vol20 dan Nilai tetap memuat hari ini —
+            # itu ukuran likuiditas, bukan lonjakan.
+            vol20_lalu = vol.iloc[-21:-1].mean() if len(vol) >= 21 else None
+            if vol20_lalu is None or pd.isna(vol20_lalu) or vol20_lalu <= 0:
+                vol20_lalu = None
             vol20 = vol.tail(20).mean() if len(vol) >= 20 else None
             if vol20 is None or pd.isna(vol20) or vol20 <= 0:
                 vol20 = None
@@ -727,7 +742,7 @@ def ambil_histori(tickers: list[str], grup: dict[str, str] | None = None,
                 "Harga": harga,
                 "Vol20(jt)": round(vol20 / 1e6, 2) if vol20 else None,
                 "Nilai(M)": round(nilai20 / 1e9, 1) if nilai20 else None,
-                "VolSpike": round(vol.iloc[-1] / vol20, 2) if vol20 and len(vol) else None,
+                "VolSpike": round(vol.iloc[-1] / vol20_lalu, 2) if vol20_lalu else None,
                 "RSI14": hitung_rsi(close),
                 "MA50": round(close.tail(50).mean()) if len(close) >= 50 else None,
                 "MA200": round(close.tail(200).mean()) if len(close) >= 200 else None,

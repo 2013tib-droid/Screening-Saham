@@ -88,6 +88,19 @@ jobs:
       - name: Install dependensi
         run: pip install -r requirements.txt
 
+      # Tes offline (data buatan, ±20 detik) sebelum apa pun ditarik atau
+      # ditulis. Kalau hitungannya rusak, run berhenti di sini dan hasil
+      # kemarin tetap utuh — lebih baik dashboard basi sehari daripada angka
+      # salah yang tampak wajar. Tes dashboard tidak ikut: ia membaca data
+      # malam sebelumnya (lihat tes.yml).
+      - name: Tes offline
+        run: |
+          python scripts/uji_status_data.py
+          python scripts/uji_pasar.py
+          python scripts/uji_tren.py
+          python scripts/uji_winrate.py
+          python scripts/uji_ulang_tren.py
+
       # Universe pasar disusun ulang tiap run supaya emiten yang naik kelas
       # (atau baru IPO) ikut ter-screening tanpa harus ditambahkan manual.
       # continue-on-error: kalau screener Yahoo sedang rewel, tickers/idx.txt
