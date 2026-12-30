@@ -2,11 +2,24 @@ name: Screening Malam
 
 on:
   schedule:
-    # 18:17 WIB (11:17 UTC), Senin-Jumat — beberapa jam setelah IDX tutup
-    # (15:50 WIB). Menit 17 dipilih agar tidak antre di puncak beban cron
-    # GitHub (menit 00), yang sering menunda eksekusi.
-    - cron: "17 11 * * 1-5"
+    # Beberapa jadwal per malam, Senin-Jumat. Cron GitHub bukan jam yang
+    # tepat: jadwal tunggal 18:17 WIB sepanjang Desember 2026 baru jalan
+    # antara 23:46 dan 05:23 WIB, dan beberapa kali baru keesokan harinya saat
+    # bursa sudah buka. Jadwal tambahan memberi beberapa kesempatan; job `cek`
+    # di bawah menghentikan run berikutnya dalam hitungan detik begitu
+    # penutupan hari itu sudah diproses (scripts/status_data.py perlu).
+    # Menit 17/45 dipilih agar tidak antre di puncak beban cron GitHub
+    # (menit 00), yang sering menunda eksekusi.
+    - cron: "45 9 * * 1-5"    # 16:45 WIB
+    - cron: "17 11 * * 1-5"   # 18:17 WIB
+    - cron: "17 13 * * 1-5"   # 20:17 WIB
+    - cron: "17 15 * * 1-5"   # 22:17 WIB
   workflow_dispatch:
+    inputs:
+      paksa:
+        description: "Proses ulang walau data Yahoo belum berubah sejak run terakhir"
+        type: boolean
+        default: false
   push:
     # branch default repo saat ini + 'main' untuk jaga-jaga bila kelak di-rename
     branches: [claude/indo-stock-screener-98kizz, main]
@@ -33,11 +46,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Run terjadwal berhenti di sini bila penutupan sesi final terakhir sudah
+  # diproses run sebelumnya (dibaca dari hasil/meta.json). Tanpa pip install,
+  # jadi run yang dilewati cuma makan beberapa detik. Push dan run manual
+  # selalu lanjut.
+  cek:
+    runs-on: ubuntu-latest
+    outputs:
+      lanjut: ${{ steps.cek.outputs.lanjut }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Perlukah run ini jalan?
+        id: cek
+        env:
+          PEMICU: ${{ github.event_name }}
+        run: |
+          if [ "$PEMICU" = "schedule" ]; then
+            python3 scripts/status_data.py perlu
+          else
+            echo "Dipicu $PEMICU — selalu lanjut."
+            echo "lanjut=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # Job screening sengaja TIDAK memakai `environment: github-pages`. Environment
   # itu dibatasi ke branch default, dan aturannya diperiksa sebelum job jalan —
   # jadi kalau digabung, run dari branch fitur langsung gagal dalam 2 detik
   # tanpa log. Deploy Pages dipisah ke job `deploy` di bawah.
   screening:
+    needs: cek
+    if: needs.cek.outputs.lanjut == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -73,6 +111,24 @@ jobs:
           python screener.py --output hasil/semua.csv --output-pasar hasil/pasar.json
           --output-breadth hasil/breadth.csv
 
+      # Yahoo kadang belum memperbarui bar penutupan, sehingga tabel yang baru
+      # ditarik sama persis dengan yang kemarin (run 4, 16, 21, 28 Des 2026).
+      # Kalau tanggal datanya tidak lebih baru — atau tidak lebih lengkap —
+      # daripada yang terakhir di-commit, daftar turunan, uji winrate, dan
+      # commit dilewati: pick lama tidak boleh tercatat ulang sebagai pick
+      # baru. Run terjadwal berikutnya mencoba lagi. Dashboard tetap
+      # di-deploy dari berkas yang sudah di-commit (push yang mengubah
+      # dashboard tetap terbit).
+      - name: Cek apakah datanya baru
+        id: data
+        env:
+          PAKSA: ${{ inputs.paksa && '--paksa' || '' }}
+        run: python scripts/status_data.py banding $PAKSA
+
+      - name: Kembalikan hasil lama (data belum berubah)
+        if: steps.data.outputs.baru != 'true'
+        run: git checkout -- hasil/ tickers/idx.txt
+
       # RSI dibatasi 65, bukan 50. Alasannya: --max-rsi dan --min-volspike
       # saling menggerus. Volume yang masuk hari ini justru yang mengangkat
       # RSI, jadi menuntut "harga lagi lemah" (RSI <= 50) sekaligus "volume
@@ -87,6 +143,7 @@ jobs:
       # Hasilnya daftar berisi ~5-10 nama untuk dianalisa ulang manual,
       # bukan tabel kosong.
       - name: Screening swing (uptrend, belum overbought, volume masuk)
+        if: steps.data.outputs.baru == 'true'
         run: >
           python screener.py --dari-csv hasil/semua.csv
           --max-rsi 65 --di-atas-ma200 --min-volspike 1.2 --min-nilai 5
@@ -95,6 +152,7 @@ jobs:
       # Ambang "medium risk": PBV 3,5 supaya blue chip berkualitas yang selalu
       # dihargai premium (BBCA, SIDO) tidak otomatis tersaring keluar.
       - name: Screening value (PER <= 15, PBV <= 3.5, ROE >= 15%)
+        if: steps.data.outputs.baru == 'true'
         run: >
           python screener.py --dari-csv hasil/semua.csv
           --max-per 15 --max-pbv 3.5 --min-roe 15
@@ -104,6 +162,7 @@ jobs:
       # belum kelewat mahal, dan masih bisa ditransaksikan. Sengaja tanpa
       # syarat teknikal — ini saringan fundamental, bukan timing.
       - name: Screening tumbuh (laba naik YoY, valuasi wajar)
+        if: steps.data.outputs.baru == 'true'
         run: >
           python screener.py --dari-csv hasil/semua.csv
           --min-laba-yoy 20 --min-roe 10 --max-per 25 --min-nilai 1
@@ -121,12 +180,14 @@ jobs:
       # — dashboard menangani hasil/swing_smc.csv yang hilang dengan tab kosong,
       # bukan dengan gagal memuat.
       - name: Screening tren (Trend Template 8/8 termasuk RS >= 70)
+        if: steps.data.outputs.baru == 'true'
         run: >
           python screener.py --dari-csv hasil/semua.csv
           --min-tt 8 --min-nilai 5 --urut Ticker
           --output hasil/tren.csv
 
       - name: Analisa struktur SMC untuk kandidat swing
+        if: steps.data.outputs.baru == 'true'
         continue-on-error: true
         run: python analisa_smc.py --dari-csv hasil/swing.csv --output hasil/swing_smc.csv
 
@@ -143,6 +204,7 @@ jobs:
       # gagal saat API bermasalah (alasannya ditulis di kolom Catatan), jadi
       # ini hanya jaring pengaman untuk kegagalan yang tak terduga.
       - name: Broker summary kandidat swing
+        if: steps.data.outputs.baru == 'true'
         continue-on-error: true
         env:
           ARJUM_API_KEY: ${{ secrets.ARJUM_API_KEY }}
@@ -153,6 +215,7 @@ jobs:
       # semua.csv/swing.csv/value.csv/tumbuh.csv diisi. Kuota habis atau API
       # bermasalah hanya membuat kolomnya kosong — tidak menggagalkan run.
       - name: Net beli asing
+        if: steps.data.outputs.baru == 'true'
         continue-on-error: true
         env:
           ARJUM_API_KEY: ${{ secrets.ARJUM_API_KEY }}
@@ -166,12 +229,17 @@ jobs:
       # continue-on-error: panel ini pelengkap. Kalau gagal, berkas lama
       # dibiarkan dan dashboard tetap menampilkan angka dari CSV.
       - name: Ringkasan analisa per emiten
+        if: steps.data.outputs.baru == 'true'
         continue-on-error: true
         run: python analisa.py --semua-json hasil/analisa.json
 
+      # meta.json: cap waktu run (dipakai uji winrate untuk sesi beli), tanggal
+      # data (modus kolom TglHarga), dan jumlah emiten yang masih tertinggal.
+      # Dashboard menampilkan tanggal datanya di header; job `cek` memakainya
+      # untuk melewati run terjadwal berikutnya.
       - name: Catat waktu pembaruan
-        run: |
-          printf '{"diperbarui": "%s"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > hasil/meta.json
+        if: steps.data.outputs.baru == 'true'
+        run: python scripts/status_data.py tulis-meta
 
       # Sengaja SESUDAH meta.json ditulis: uji winrate memakai cap waktu di situ
       # untuk menentukan sesi bursa mana yang paling cepat bisa dipakai membeli
@@ -198,6 +266,7 @@ jobs:
       # turunan dari tabel itu) dan dimulai dari pick swing paling awal, yang
       # selalu lebih tua daripada pick tren paling awal.
       - name: Uji winrate daftar swing
+        if: steps.data.outputs.baru == 'true'
         continue-on-error: true
         run: python uji_winrate.py --simpan-harga "$RUNNER_TEMP/harga-winrate.csv"
 
@@ -213,6 +282,7 @@ jobs:
       # ini keluar dengan kode 1 selama arsipnya masih kosong — wajar, dan
       # continue-on-error mencegahnya menggagalkan run.
       - name: Uji winrate daftar tren
+        if: steps.data.outputs.baru == 'true'
         continue-on-error: true
         run: |
           harga="$RUNNER_TEMP/harga-winrate.csv"
@@ -223,6 +293,7 @@ jobs:
           fi
 
       - name: Commit hasil
+        if: steps.data.outputs.baru == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
