@@ -50,3 +50,8 @@ jobs:
       # yang justru akan memperbaikinya.
       - name: Tes dashboard
         run: node scripts/uji_dashboard.js
+
+      # Sama seperti tes dashboard: membaca hasil/semua.csv malam sebelumnya,
+      # jadi tidak ikut di Screening Malam.
+      - name: Tes daftar swing + Skor 70
+        run: python scripts/uji_swing70.py

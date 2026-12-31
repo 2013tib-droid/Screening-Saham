@@ -298,7 +298,7 @@ Workflow **Uji Winrate Swing** (`.github/workflows/uji-winrate.yml`) menghitung 
 
 Dugaan yang diuji: pick swing dengan Skor fundamental rendah jauh lebih buruk, jadi daftar swing yang disaring Skor ≥ 70 seharusnya lebih baik. Dugaan ini lahir dari data Agu–Des 2026 (157 posisi genap 21 hari): Skor ≤ 60 rata-rata −6,3 poin vs saham acak, Skor ≥ 70 sekitar 8 poin lebih baik daripada di bawah 70. Tapi pola yang sama muncul di **seluruh** saham likuid (bukan khas daftar swing), sebagian besar terjadi saat IHSG di bawah MA50 — kondisi yang sudah dilarang aturan pasar — dan saat IHSG di atas MA50 bedanya cuma sekitar 1 poin (39 vs 39 posisi). Ambang 80 tidak terbukti lebih baik dari 70.
 
-Karena dugaannya lahir dari data itu sendiri, mengujinya lagi di data yang sama tidak membuktikan apa-apa. Jadi sejak 30 Des 2026 run malam menulis `hasil/swing70.csv` (`swing.csv` disaring `--min-skor 70`) dan mengujinya dengan aturan winrate yang sama persis (`uji_winrate.py --daftar swing70`), dengan arsip sendiri `hasil/riwayat_swing70.csv` yang **sengaja tidak diisi mundur**. Daftar swing, SMC, broker, dan dashboard utama tidak berubah. Hasilnya di halaman winrate, pilihan **Swing + Skor ≥ 70** (`winrate.html?daftar=swing70`).
+Karena dugaannya lahir dari data itu sendiri, mengujinya lagi di data yang sama tidak membuktikan apa-apa. Jadi sejak 30 Des 2026 run malam menulis `hasil/swing70.csv` (aturan `swing.csv` yang sama ditambah `--min-skor 70`, dijalankan atas tabel lengkap `semua.csv` supaya Skor-nya sama persis dengan di `swing.csv`) dan mengujinya dengan aturan winrate yang sama persis (`uji_winrate.py --daftar swing70`), dengan arsip sendiri `hasil/riwayat_swing70.csv` yang **sengaja tidak diisi mundur**. Daftar swing, SMC, broker, dan dashboard utama tidak berubah. Hasilnya di halaman winrate, pilihan **Swing + Skor ≥ 70** (`winrate.html?daftar=swing70`).
 
 Ambang keputusan, ditulis sebelum datanya ada:
 
@@ -880,7 +880,7 @@ Skripnya (`scripts/uji_idx.py`) hanya memakai stdlib, jadi bisa dijalankan lokal
 
 ## Tes Offline
 
-Workflow **Tes Offline** (`.github/workflows/tes.yml`) menjalankan seluruh tes di `scripts/` pada setiap push dan pull request, di branch mana pun: `uji_status_data.py`, `uji_pasar.py`, `uji_tren.py`, `uji_winrate.py`, `uji_ulang_tren.py`, dan `node scripts/uji_dashboard.js`. Semuanya memakai data buatan atau berkas di `hasil/`, tanpa jaringan dan tanpa secret, sekitar 25 detik. Screening Malam menjalankan tes Python yang sama sebelum menarik data, jadi kode yang rusak berhenti di situ dan hasil kemarin tetap utuh.
+Workflow **Tes Offline** (`.github/workflows/tes.yml`) menjalankan seluruh tes di `scripts/` pada setiap push dan pull request, di branch mana pun: `uji_status_data.py`, `uji_pasar.py`, `uji_tren.py`, `uji_winrate.py`, `uji_ulang_tren.py`, `node scripts/uji_dashboard.js`, dan `uji_swing70.py` (dua yang terakhir membaca `hasil/` malam sebelumnya). Semuanya memakai data buatan atau berkas di `hasil/`, tanpa jaringan dan tanpa secret, sekitar 25 detik. Screening Malam menjalankan tes Python berdata buatan yang sama sebelum menarik data, jadi kode yang rusak berhenti di situ dan hasil kemarin tetap utuh.
 
 ## Disclaimer
 
