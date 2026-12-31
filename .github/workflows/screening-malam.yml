@@ -100,6 +100,7 @@ jobs:
           python scripts/uji_tren.py
           python scripts/uji_winrate.py
           python scripts/uji_ulang_tren.py
+          python scripts/uji_fundamental.py
 
       # Universe pasar disusun ulang tiap run supaya emiten yang naik kelas
       # (atau baru IPO) ikut ter-screening tanpa harus ditambahkan manual.

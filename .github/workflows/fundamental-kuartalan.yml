@@ -11,11 +11,27 @@ name: Fundamental Kuartalan
 #
 # Tanggal 5 dipilih supaya emiten yang menyampaikan di hari-hari terakhir
 # tetap ikut terambil.
+#
+# Satu run per musim ternyata tidak cukup: Yahoo memasukkan lapkeu IDX
+# berminggu-minggu sesudah batas penyampaian. Run 5 Nov 2026 menemukan
+# kuartal III untuk 212 emiten, 176 lainnya masih Juni, dan tanpa run lain
+# mereka akan tetap Juni sampai April. Karena itu ada run kedua tiap Sabtu
+# yang hanya menarik emiten yang periodenya masih tertinggal
+# (--hanya-tertinggal): biasanya puluhan emiten, beberapa menit, dan nol
+# request bila semuanya sudah mutakhir.
 on:
   schedule:
-    - cron: "17 13 5 4,5,8,11 *"   # 20:17 WIB
+    - cron: "17 13 5 4,5,8,11 *"   # 20:17 WIB, ambil ulang semua
+    - cron: "17 3 * * 6"           # Sabtu 10:17 WIB, hanya yang tertinggal
   workflow_dispatch:
     inputs:
+      mode:
+        description: >-
+          tertinggal = hanya emiten yang periodenya lebih tua dari laporan
+          terbaru yang batasnya sudah lewat; semua = ambil ulang seluruh universe
+        type: choice
+        options: [tertinggal, semua]
+        default: tertinggal
       maks_umur:
         description: >-
           Lewati emiten yang barisnya lebih baru dari sekian hari
@@ -37,6 +53,13 @@ concurrency:
 jobs:
   fundamental:
     runs-on: ubuntu-latest
+    env:
+      # Jadwal kuartalan dan tombol "semua" mengambil ulang semuanya; jadwal
+      # Sabtu dan tombol default hanya yang tertinggal.
+      MODE: >-
+        ${{ (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 6')
+            && 'tertinggal'
+            || (github.event_name == 'workflow_dispatch' && github.event.inputs.mode || 'semua') }}
     # Pengambilan 400-an emiten x 4 laporan memakan ~20 menit, dan Yahoo
     # melambat setelah beberapa ratus panggilan. Batas dinaikkan dari default
     # supaya run yang kebetulan lambat tidak terbunuh di tengah jalan dan
@@ -55,7 +78,10 @@ jobs:
 
       # Universe diperbarui lebih dulu supaya emiten yang baru masuk daftar
       # langsung ikut terambil fundamentalnya, bukan menunggu musim berikutnya.
+      # Run mingguan tidak menyentuhnya: daftar universe milik run malam, dan
+      # emiten baru tetap terambil karena Periode-nya kosong = tertinggal.
       - name: Perbarui universe IDX
+        if: env.MODE == 'semua'
         continue-on-error: true
         run: python scripts/perbarui_universe.py --min-mcap 1 --maks 400
 
@@ -63,6 +89,7 @@ jobs:
         run: >
           python scripts/perbarui_fundamental.py
           --maks-umur ${{ github.event.inputs.maks_umur || '0' }}
+          ${{ env.MODE == 'tertinggal' && '--hanya-tertinggal' || '' }}
 
       # Pemeriksaan waras sebelum commit. Skrip mempertahankan baris lama saat
       # sebuah emiten gagal diambil, jadi kegagalan sebagian tidak terlihat
@@ -79,6 +106,7 @@ jobs:
           terisi = d["EPS"].notna().sum()
           print(f"{len(d)} baris, {terisi} punya EPS")
           print(d["Basis"].value_counts(dropna=False).to_string())
+          print(d["Periode"].value_counts(dropna=False).sort_index().to_string())
           if len(d) < 100:
               sys.exit(f"Cache cuma {len(d)} baris — terlalu sedikit, dibatalkan.")
           if terisi < 0.7 * len(d):
@@ -95,7 +123,7 @@ jobs:
             echo "Tidak ada perubahan fundamental, tidak ada yang di-commit."
             exit 0
           fi
-          git commit -m "Perbarui cache fundamental $(TZ=Asia/Jakarta date '+%Y-%m-%d %H:%M WIB')"
+          git commit -m "Perbarui cache fundamental ($MODE) $(TZ=Asia/Jakarta date '+%Y-%m-%d %H:%M WIB')"
 
           # Pola yang sama dengan screening-malam.yml, dan di sini justru lebih
           # penting: run ini berlangsung ~20 menit, jadi jendela waktu untuk

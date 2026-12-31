@@ -42,6 +42,7 @@ jobs:
           python scripts/uji_tren.py
           python scripts/uji_winrate.py
           python scripts/uji_ulang_tren.py
+          python scripts/uji_fundamental.py
 
       # Node sudah terpasang di runner ubuntu-latest.
       # Menjalankan JavaScript dashboard yang sebenarnya terhadap CSV di

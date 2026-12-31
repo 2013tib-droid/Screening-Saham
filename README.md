@@ -633,9 +633,14 @@ Laporan keuangan cuma berubah empat kali setahun, sedangkan harga berubah tiap h
 ```bash
 python scripts/perbarui_fundamental.py                 # seluruh universe
 python scripts/perbarui_fundamental.py --maks-umur 80  # hanya yang sudah basi
+python scripts/perbarui_fundamental.py --hanya-tertinggal  # hanya yang periodenya tertinggal
 ```
 
-Sejak workflow **Fundamental Kuartalan** ada, ini berjalan otomatis di bulan-bulan setelah batas penyampaian laporan ke IDX — April (tahunan audited), Mei (kuartal I), Agustus (semester I), dan November (kuartal III), tiap tanggal 5. Jalankan manual lewat tab Actions → *Fundamental Kuartalan* → *Run workflow* bila ada emiten yang terlambat menyampaikan laporan.
+Sejak workflow **Fundamental Kuartalan** ada, ini berjalan otomatis di bulan-bulan setelah batas penyampaian laporan ke IDX — April (tahunan audited), Mei (kuartal I), Agustus (semester I), dan November (kuartal III), tiap tanggal 5 — dan mengambil ulang seluruh universe.
+
+**Ditambah run mingguan, tiap Sabtu 10:17 WIB, khusus emiten yang tertinggal.** Yahoo memasukkan lapkeu IDX berminggu-minggu sesudah batas penyampaian, jadi satu run per musim selalu tertinggal sebagian: run 5 Nov 2026 menemukan kuartal III untuk 212 emiten, sedangkan 176 lainnya (termasuk BBRI, INDF, CPIN, KLBF) masih Juni — dan tanpa run lain mereka tetap Juni sampai April, ikut menentukan Skor tiap malam. Run Sabtu memakai `--hanya-tertinggal`: hanya emiten yang `Periode`-nya lebih tua dari laporan terbaru yang batasnya sudah lewat (31 Okt → kuartal III, 31 Mar → tahunan, 30 Apr → kuartal I, 31 Jul → semester I) atau yang belum punya baris sama sekali. Kalau semuanya sudah mutakhir, run itu tidak menarik apa pun.
+
+Dua pengaman ikut berlaku di kedua mode: baris yang periodenya lebih baru **tidak pernah ditimpa** jawaban Yahoo yang periodenya lebih tua, dan baris yang isinya tidak berubah mempertahankan stempel `Diperbarui`-nya (jadi run Sabtu tanpa laporan baru tidak menghasilkan commit, dan `Diperbarui` tetap berarti "kapan angkanya terakhir berubah"). Tombol *Run workflow* manual defaultnya juga mode tertinggal; pilih `semua` untuk mengambil ulang seluruh universe.
 
 Workflow itu **menolak commit** kalau cache-nya tidak wajar (kurang dari 100 baris, atau kurang dari 70% punya EPS). Skrip mempertahankan baris lama saat satu emiten gagal diambil, jadi kegagalan sebagian tidak terlihat dari exit code — tanpa pemeriksaan ini, Yahoo yang sedang rusak total bisa mendorong cache kosong yang membuat seluruh kolom Skor menghilang malam itu juga.
 
@@ -880,7 +885,7 @@ Skripnya (`scripts/uji_idx.py`) hanya memakai stdlib, jadi bisa dijalankan lokal
 
 ## Tes Offline
 
-Workflow **Tes Offline** (`.github/workflows/tes.yml`) menjalankan seluruh tes di `scripts/` pada setiap push dan pull request, di branch mana pun: `uji_status_data.py`, `uji_pasar.py`, `uji_tren.py`, `uji_winrate.py`, `uji_ulang_tren.py`, dan `node scripts/uji_dashboard.js`. Semuanya memakai data buatan atau berkas di `hasil/`, tanpa jaringan dan tanpa secret, sekitar 25 detik. Screening Malam menjalankan tes Python yang sama sebelum menarik data, jadi kode yang rusak berhenti di situ dan hasil kemarin tetap utuh.
+Workflow **Tes Offline** (`.github/workflows/tes.yml`) menjalankan seluruh tes di `scripts/` pada setiap push dan pull request, di branch mana pun: `uji_status_data.py`, `uji_pasar.py`, `uji_tren.py`, `uji_winrate.py`, `uji_ulang_tren.py`, `uji_fundamental.py`, dan `node scripts/uji_dashboard.js`. Semuanya memakai data buatan atau berkas di `hasil/`, tanpa jaringan dan tanpa secret, sekitar 25 detik. Screening Malam menjalankan tes Python yang sama sebelum menarik data, jadi kode yang rusak berhenti di situ dan hasil kemarin tetap utuh.
 
 ## Disclaimer
 
