@@ -163,15 +163,21 @@ jobs:
           --max-rsi 65 --di-atas-ma200 --min-volspike 1.2 --min-nilai 5
           --output hasil/swing.csv
 
-      # Uji paralel (sejak 30 Des 2026): daftar swing yang sama, disaring lagi
-      # dengan Skor fundamental >= 70. Diambil dari swing.csv supaya pasti
-      # himpunan bagiannya. Tidak dipakai SMC, broker, atau dashboard utama —
-      # hanya diuji winrate dengan aturan yang sama (langkah "Uji winrate
-      # swing + Skor 70" di bawah). README: "Uji Paralel Swing + Skor ≥ 70".
+      # Uji paralel (sejak 30 Des 2026): aturan swing yang sama persis plus
+      # Skor fundamental >= 70. Sengaja membaca semua.csv, BUKAN swing.csv:
+      # Skor selalu dihitung ulang termasuk median PER/PBV per sektor, dan dari
+      # 8 baris swing.csv hampir tiap sektor kurang dari tiga pembanding,
+      # sehingga Skor naik ~6 poin (TAPG 82 -> 88 di run 30 Des). Kesamaan
+      # dengan swing.csv diperiksa scripts/uji_swing70.py. Tidak dipakai SMC,
+      # broker, atau dashboard utama — hanya diuji winrate dengan aturan yang
+      # sama (langkah "Uji winrate swing + Skor 70" di bawah). README: "Uji
+      # Paralel Swing + Skor ≥ 70".
       - name: Screening swing + Skor >= 70 (uji paralel)
         if: steps.data.outputs.baru == 'true'
         run: >
-          python screener.py --dari-csv hasil/swing.csv --min-skor 70
+          python screener.py --dari-csv hasil/semua.csv
+          --max-rsi 65 --di-atas-ma200 --min-volspike 1.2 --min-nilai 5
+          --min-skor 70
           --output hasil/swing70.csv
 
       # Ambang "medium risk": PBV 3,5 supaya blue chip berkualitas yang selalu
